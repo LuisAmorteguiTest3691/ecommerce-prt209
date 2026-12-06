@@ -17,6 +17,7 @@ spring:
     properties:
       hibernate:
         use_nationalized_character_data: true
+        column_ordering_strategy: legacy
 
   flyway:
     enabled: true

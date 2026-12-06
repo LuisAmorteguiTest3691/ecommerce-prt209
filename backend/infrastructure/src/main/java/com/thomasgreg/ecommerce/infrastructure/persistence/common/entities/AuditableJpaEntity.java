@@ -1,4 +1,4 @@
-package com.thomasgreg.ecommerce.infrastructure.persistence.common;
+package com.thomasgreg.ecommerce.infrastructure.persistence.common.entities;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;

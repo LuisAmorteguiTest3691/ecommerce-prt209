@@ -1,0 +1,23 @@
+spring:
+  main:
+    web-application-type: none
+  flyway:
+    enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      jakarta:
+        persistence:
+          schema-generation:
+            scripts:
+              action: create
+              create-target: backend/infrastructure/src/main/resources/db/migration/V1__crear_modelo_inicial.sql
+      hibernate:
+        format_sql: true
+        hbm2ddl:
+          create_namespaces: true
+          delimiter: ";"
+          schema-generation:
+            script:
+              append: false
