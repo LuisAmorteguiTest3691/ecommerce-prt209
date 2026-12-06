@@ -1,0 +1,18 @@
+-- =============================================
+-- V1: Creación de esquemas (agrupación lógica por dominio)
+-- =============================================
+
+CREATE SCHEMA [SECURITY] AUTHORIZATION dbo;
+GO
+CREATE SCHEMA [AUDIT] AUTHORIZATION dbo;
+GO
+CREATE SCHEMA [MASTER] AUTHORIZATION dbo;
+GO
+CREATE SCHEMA [PROMOTIONS] AUTHORIZATION dbo;
+GO
+CREATE SCHEMA [CATALOG] AUTHORIZATION dbo;
+GO
+CREATE SCHEMA [SALES] AUTHORIZATION dbo;
+GO
+CREATE SCHEMA [INVENTORY] AUTHORIZATION dbo;
+GO
