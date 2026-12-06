@@ -1,0 +1,26 @@
+# ===== Java / Maven =====
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# ===== IntelliJ / VS Code =====
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+
+# ===== Node / Vue =====
+node_modules/
+dist/
+coverage/
+*.log
+
+# ===== Variables de entorno (nunca subir secretos) =====
+.env
+.env.local
+.env.*.local
+
+# ===== Sistema operativo =====
+Thumbs.db
+.DS_Store
