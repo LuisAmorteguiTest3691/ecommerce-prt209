@@ -7,9 +7,6 @@ import com.thomasgreg.ecommerce.domain.common.exceptions.BusinessException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/**
- * Ítem de una orden. Sus datos son inmutables: el precio es una foto histórica.
- */
 public class OrderItem extends EntityBase<Long> {
 
     private Long orderId;
@@ -18,7 +15,6 @@ public class OrderItem extends EntityBase<Long> {
     private final BigDecimal unitPrice;
     private final BigDecimal lineTotal;
 
-    // ---------- Navegación ----------
     private Order order;
     private Product product;
 

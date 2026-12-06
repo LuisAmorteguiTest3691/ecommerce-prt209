@@ -12,9 +12,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Raíz del agregado Orden: los ítems y descuentos solo se modifican a través de ella.
- */
 public class Order extends AuditableEntity<Long> {
 
     private static final BigDecimal ONE_HUNDRED = new BigDecimal("100");
@@ -29,15 +26,12 @@ public class Order extends AuditableEntity<Long> {
     private BigDecimal discountTotal = BigDecimal.ZERO;
     private BigDecimal total = BigDecimal.ZERO;
 
-    // ---------- Navegación ----------
     private Customer customer;
     private DiscountPeriod discountPeriod;
     private OrderStatus orderStatus;
     private final List<OrderItem> items = new ArrayList<>();
     private final List<OrderDiscount> discounts = new ArrayList<>();
     private List<InventoryMovement> inventoryMovements = new ArrayList<>();
-
-    // ---------- Ítems ----------
 
     public void addItem(Integer productId, int quantity, BigDecimal unitPrice) {
         ensurePending();
@@ -53,8 +47,6 @@ public class Order extends AuditableEntity<Long> {
         items.add(item);
         recalculateTotals();
     }
-
-    // ---------- Descuentos ----------
 
     public void applyDiscount(Short discountTypeId, BigDecimal percentage) {
         ensurePending();
@@ -73,8 +65,6 @@ public class Order extends AuditableEntity<Long> {
         discounts.add(discount);
         recalculateTotals();
     }
-
-    // ---------- Estados ----------
 
     public void pay() {
         ensurePending();
@@ -103,8 +93,6 @@ public class Order extends AuditableEntity<Long> {
         return orderStatusId == OrderStatus.CANCELLED;
     }
 
-    // ---------- Reglas internas ----------
-
     private void ensurePending() {
         if (!isPending()) {
             throw new BusinessException("Solo se puede modificar una orden pendiente");
@@ -113,7 +101,7 @@ public class Order extends AuditableEntity<Long> {
 
     private void changeStatus(short newStatusId) {
         this.orderStatusId = newStatusId;
-        this.orderStatus = null; // la navegación se vuelve a resolver en persistencia
+        this.orderStatus = null;
     }
 
     private void recalculateTotals() {
@@ -126,8 +114,6 @@ public class Order extends AuditableEntity<Long> {
         this.discountTotal = discountSum.min(subtotal);
         this.total = subtotal.subtract(discountTotal);
     }
-
-    // ---------- Reconstrucción (usado solo por el mapper de persistencia) ----------
 
     public void restoreState(Short orderStatusId, BigDecimal subtotal,
                              BigDecimal discountTotal, BigDecimal total) {
@@ -146,8 +132,6 @@ public class Order extends AuditableEntity<Long> {
         discount.setOrder(this);
         discounts.add(discount);
     }
-
-    // ---------- Getters y setters ----------
 
     public String getOrderNumber() {
         return orderNumber;

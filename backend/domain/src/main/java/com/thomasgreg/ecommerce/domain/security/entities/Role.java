@@ -15,10 +15,7 @@ public class Role extends AuditableEntity<Integer> {
     private String description;
     private boolean active = true;
 
-    // ---------- Navegación ----------
     private List<UserRole> userRoles = new ArrayList<>();
-
-    // ---------- Reglas ----------
 
     public void deactivate() {
         this.active = false;
@@ -27,8 +24,6 @@ public class Role extends AuditableEntity<Integer> {
     public void activate() {
         this.active = true;
     }
-
-    // ---------- Getters y setters ----------
 
     public String getCode() {
         return code;

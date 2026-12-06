@@ -6,9 +6,6 @@ import com.thomasgreg.ecommerce.domain.security.entities.User;
 
 import java.time.LocalDateTime;
 
-/**
- * Registro inmutable de auditoría: sus datos no cambian después de crearse.
- */
 public class AuditLog extends EntityBase<Long> {
 
     private final Integer userId;
@@ -20,7 +17,6 @@ public class AuditLog extends EntityBase<Long> {
     private final String ipAddress;
     private final LocalDateTime occurredAt;
 
-    // ---------- Navegación ----------
     private User user;
     private AuditAction auditAction;
 

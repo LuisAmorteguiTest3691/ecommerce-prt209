@@ -11,10 +11,6 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
-/**
- * Columnas de auditoría comunes. Spring Data JPA las llena automáticamente
- * al insertar (Created*) y al actualizar (Updated*).
- */
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
 public abstract class AuditableJpaEntity {

@@ -2,9 +2,9 @@ package com.thomasgreg.ecommerce.domain.sales.entities;
 
 import com.thomasgreg.ecommerce.domain.common.entities.EntityBase;
 
-/**
- * Catálogo fijo SALES.OrderStatuses. Los ids son constantes conocidas por el código.
- */
+import java.util.ArrayList;
+import java.util.List;
+
 public class OrderStatus extends EntityBase<Short> {
 
     public static final short PENDING = 1;
@@ -14,6 +14,8 @@ public class OrderStatus extends EntityBase<Short> {
     private String code;
     private String name;
     private boolean active = true;
+
+    private List<Order> orders = new ArrayList<>();
 
     public String getCode() {
         return code;
@@ -37,5 +39,13 @@ public class OrderStatus extends EntityBase<Short> {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public List<Order> getOrders() {
+        return orders;
+    }
+
+    public void setOrders(List<Order> orders) {
+        this.orders = orders;
     }
 }

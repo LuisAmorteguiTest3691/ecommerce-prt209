@@ -15,10 +15,7 @@ public class DiscountPeriod extends AuditableEntity<Integer> {
     private LocalDateTime endAt;
     private boolean active = true;
 
-    // ---------- Navegación ----------
     private List<Order> orders = new ArrayList<>();
-
-    // ---------- Reglas ----------
 
     public void changeRange(LocalDateTime startAt, LocalDateTime endAt) {
         if (startAt == null || endAt == null) {
@@ -31,9 +28,6 @@ public class DiscountPeriod extends AuditableEntity<Integer> {
         this.endAt = endAt;
     }
 
-    /**
-     * Intervalo semiabierto [startAt, endAt): incluye el inicio y excluye el fin.
-     */
     public boolean isInRange(LocalDateTime moment) {
         return active
                 && !moment.isBefore(startAt)
@@ -47,8 +41,6 @@ public class DiscountPeriod extends AuditableEntity<Integer> {
     public void activate() {
         this.active = true;
     }
-
-    // ---------- Getters y setters ----------
 
     public String getName() {
         return name;

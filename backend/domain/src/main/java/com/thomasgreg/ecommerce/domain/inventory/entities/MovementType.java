@@ -2,9 +2,9 @@ package com.thomasgreg.ecommerce.domain.inventory.entities;
 
 import com.thomasgreg.ecommerce.domain.common.entities.EntityBase;
 
-/**
- * Catálogo fijo INVENTORY.MovementTypes. Los ids son constantes conocidas por el código.
- */
+import java.util.ArrayList;
+import java.util.List;
+
 public class MovementType extends EntityBase<Short> {
 
     public static final short IN = 1;
@@ -15,9 +15,8 @@ public class MovementType extends EntityBase<Short> {
     private String name;
     private short sign;
 
-    /**
-     * Signo del movimiento según su id: IN suma (+1), OUT resta (-1), ADJUST no afecta (0).
-     */
+    private List<InventoryMovement> inventoryMovements = new ArrayList<>();
+
     public static short signOf(short movementTypeId) {
         return switch (movementTypeId) {
             case IN -> 1;
@@ -48,5 +47,13 @@ public class MovementType extends EntityBase<Short> {
 
     public void setSign(short sign) {
         this.sign = sign;
+    }
+
+    public List<InventoryMovement> getInventoryMovements() {
+        return inventoryMovements;
+    }
+
+    public void setInventoryMovements(List<InventoryMovement> inventoryMovements) {
+        this.inventoryMovements = inventoryMovements;
     }
 }

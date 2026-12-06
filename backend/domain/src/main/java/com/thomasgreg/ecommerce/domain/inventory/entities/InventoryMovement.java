@@ -7,9 +7,6 @@ import com.thomasgreg.ecommerce.domain.sales.entities.Order;
 
 import java.time.LocalDateTime;
 
-/**
- * Movimiento de inventario. Historial inmutable: los errores se corrigen con un ajuste.
- */
 public class InventoryMovement extends EntityBase<Long> {
 
     private final Long orderId;
@@ -20,7 +17,6 @@ public class InventoryMovement extends EntityBase<Long> {
     private final LocalDateTime occurredAt;
     private final String createdBy;
 
-    // ---------- Navegación ----------
     private Order order;
     private Product product;
     private MovementType movementType;

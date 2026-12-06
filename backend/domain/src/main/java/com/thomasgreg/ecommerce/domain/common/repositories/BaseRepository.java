@@ -11,11 +11,11 @@ public interface BaseRepository<T, ID> {
 
     T add(T entity);
 
-    List<T> addRange(List<T> entities);
+    void addRange(List<T> entities);
 
-    T update(T entity);
+    void update(T entity);
+
+    void updateRange(List<T> entities);
 
     void delete(T entity);
-
-
 }

@@ -18,17 +18,11 @@ import java.util.Optional;
 )
 public class JpaAuditingConfig {
 
-    /**
-     * Quién hace el cambio. En el paso 9 se tomará del usuario autenticado (JWT).
-     */
     @Bean
     public AuditorAware<String> auditorProvider() {
         return () -> Optional.of("system");
     }
 
-    /**
-     * Fecha del cambio, siempre en UTC.
-     */
     @Bean
     public DateTimeProvider utcDateTimeProvider() {
         return () -> Optional.of(LocalDateTime.now(ZoneOffset.UTC));

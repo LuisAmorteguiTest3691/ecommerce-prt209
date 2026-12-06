@@ -19,13 +19,10 @@ public class Product extends AuditableEntity<Integer> {
     private BigDecimal price;
     private boolean active = true;
 
-    // ---------- Navegación ----------
     private Category category;
     private Inventory inventory;
     private List<OrderItem> orderItems = new ArrayList<>();
     private List<InventoryMovement> inventoryMovements = new ArrayList<>();
-
-    // ---------- Reglas ----------
 
     public void changePrice(BigDecimal newPrice) {
         if (newPrice == null || newPrice.compareTo(BigDecimal.ZERO) < 0) {
@@ -41,8 +38,6 @@ public class Product extends AuditableEntity<Integer> {
     public void activate() {
         this.active = true;
     }
-
-    // ---------- Getters y setters ----------
 
     public String getSku() {
         return sku;

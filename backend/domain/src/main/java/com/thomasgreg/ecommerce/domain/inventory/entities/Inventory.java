@@ -9,11 +9,7 @@ public class Inventory extends AuditableEntity<Integer> {
     private Integer productId;
     private int quantity;
     private int minStock;
-
-    // ---------- Navegación ----------
     private Product product;
-
-    // ---------- Movimientos de stock ----------
 
     public void increase(int amount) {
         validatePositive(amount);
@@ -36,7 +32,6 @@ public class Inventory extends AuditableEntity<Integer> {
         this.quantity = newQuantity;
     }
 
-    // ---------- Consultas ----------
 
     public boolean hasStock(int amount) {
         return quantity >= amount;
@@ -46,7 +41,6 @@ public class Inventory extends AuditableEntity<Integer> {
         return quantity <= minStock;
     }
 
-    // ---------- Reglas internas ----------
 
     private void validatePositive(int amount) {
         if (amount <= 0) {
@@ -54,7 +48,6 @@ public class Inventory extends AuditableEntity<Integer> {
         }
     }
 
-    // ---------- Getters y setters ----------
 
     public Integer getProductId() {
         return productId;

@@ -20,12 +20,9 @@ public class User extends AuditableEntity<Integer> {
     private LocalDateTime lastLoginAt;
     private boolean active = true;
 
-    // ---------- Navegación ----------
     private Customer customer;
     private final List<UserRole> userRoles = new ArrayList<>();
     private List<AuditLog> auditLogs = new ArrayList<>();
-
-    // ---------- Login ----------
 
     public boolean isLockedOut(LocalDateTime utcNow) {
         return lockoutEndAt != null && lockoutEndAt.isAfter(utcNow);
@@ -45,16 +42,12 @@ public class User extends AuditableEntity<Integer> {
         }
     }
 
-    // ---------- Contraseña ----------
-
     public void changePassword(String newPasswordHash) {
         if (newPasswordHash == null || newPasswordHash.isBlank()) {
             throw new BusinessException("La contraseña no puede estar vacía");
         }
         this.passwordHash = newPasswordHash;
     }
-
-    // ---------- Roles ----------
 
     public void assignRole(Role role, LocalDateTime utcNow, String assignedBy) {
         if (role == null || !role.isActive()) {
@@ -79,8 +72,6 @@ public class User extends AuditableEntity<Integer> {
         return Collections.unmodifiableList(userRoles);
     }
 
-    // ---------- Estado ----------
-
     public void deactivate() {
         this.active = false;
     }
@@ -88,8 +79,6 @@ public class User extends AuditableEntity<Integer> {
     public void activate() {
         this.active = true;
     }
-
-    // ---------- Reconstrucción (usado solo por el mapper de persistencia) ----------
 
     public void restoreUserRole(UserRole userRole) {
         userRoles.add(userRole);
@@ -101,8 +90,6 @@ public class User extends AuditableEntity<Integer> {
         this.lockoutEndAt = lockoutEndAt;
         this.lastLoginAt = lastLoginAt;
     }
-
-    // ---------- Getters y setters ----------
 
     public String getUserName() {
         return userName;

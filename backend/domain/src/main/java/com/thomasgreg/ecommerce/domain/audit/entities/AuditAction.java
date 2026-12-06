@@ -2,9 +2,9 @@ package com.thomasgreg.ecommerce.domain.audit.entities;
 
 import com.thomasgreg.ecommerce.domain.common.entities.EntityBase;
 
-/**
- * Catálogo fijo AUDIT.AuditActions. Los ids son constantes conocidas por el código.
- */
+import java.util.ArrayList;
+import java.util.List;
+
 public class AuditAction extends EntityBase<Short> {
 
     public static final short INSERT = 1;
@@ -14,6 +14,8 @@ public class AuditAction extends EntityBase<Short> {
 
     private String code;
     private String name;
+
+    private List<AuditLog> auditLogs = new ArrayList<>();
 
     public String getCode() {
         return code;
@@ -29,5 +31,13 @@ public class AuditAction extends EntityBase<Short> {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public List<AuditLog> getAuditLogs() {
+        return auditLogs;
+    }
+
+    public void setAuditLogs(List<AuditLog> auditLogs) {
+        this.auditLogs = auditLogs;
     }
 }

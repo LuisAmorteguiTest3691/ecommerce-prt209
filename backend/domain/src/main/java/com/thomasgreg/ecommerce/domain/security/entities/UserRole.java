@@ -2,10 +2,6 @@ package com.thomasgreg.ecommerce.domain.security.entities;
 
 import java.time.LocalDateTime;
 
-/**
- * Tabla intermedia N:M entre User y Role (SECURITY.UserRoles).
- * Llave primaria compuesta: (userId, roleId).
- */
 public class UserRole {
 
     private Integer userId;
@@ -13,7 +9,6 @@ public class UserRole {
     private LocalDateTime assignedAt;
     private String assignedBy;
 
-    // ---------- Navegación ----------
     private User user;
     private Role role;
 
@@ -26,8 +21,6 @@ public class UserRole {
         this.assignedAt = assignedAt;
         this.assignedBy = assignedBy;
     }
-
-    // ---------- Getters y setters ----------
 
     public Integer getUserId() {
         return userId;

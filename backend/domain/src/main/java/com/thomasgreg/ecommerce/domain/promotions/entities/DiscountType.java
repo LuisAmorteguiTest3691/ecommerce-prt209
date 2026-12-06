@@ -2,8 +2,11 @@ package com.thomasgreg.ecommerce.domain.promotions.entities;
 
 import com.thomasgreg.ecommerce.domain.common.entities.AuditableEntity;
 import com.thomasgreg.ecommerce.domain.common.exceptions.BusinessException;
+import com.thomasgreg.ecommerce.domain.sales.entities.OrderDiscount;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 public class DiscountType extends AuditableEntity<Short> {
 
@@ -18,6 +21,8 @@ public class DiscountType extends AuditableEntity<Short> {
     private BigDecimal percentage;
     private boolean requiresActivePeriod;
     private boolean active = true;
+
+    private List<OrderDiscount> orderDiscounts = new ArrayList<>();
 
     public void changePercentage(BigDecimal newPercentage) {
         if (newPercentage == null
@@ -66,5 +71,13 @@ public class DiscountType extends AuditableEntity<Short> {
 
     public boolean isActive() {
         return active;
+    }
+
+    public List<OrderDiscount> getOrderDiscounts() {
+        return orderDiscounts;
+    }
+
+    public void setOrderDiscounts(List<OrderDiscount> orderDiscounts) {
+        this.orderDiscounts = orderDiscounts;
     }
 }

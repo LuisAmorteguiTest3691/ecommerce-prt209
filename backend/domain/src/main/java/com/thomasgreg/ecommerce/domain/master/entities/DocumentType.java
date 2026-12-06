@@ -12,10 +12,7 @@ public class DocumentType extends AuditableEntity<Integer> {
     private String name;
     private boolean active = true;
 
-    // ---------- Navegación ----------
     private List<Customer> customers = new ArrayList<>();
-
-    // ---------- Reglas ----------
 
     public void deactivate() {
         this.active = false;
@@ -24,8 +21,6 @@ public class DocumentType extends AuditableEntity<Integer> {
     public void activate() {
         this.active = true;
     }
-
-    // ---------- Getters y setters ----------
 
     public String getCode() {
         return code;

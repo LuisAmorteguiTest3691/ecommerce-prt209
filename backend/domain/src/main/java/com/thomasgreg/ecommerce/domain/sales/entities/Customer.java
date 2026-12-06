@@ -18,12 +18,9 @@ public class Customer extends AuditableEntity<Integer> {
     private String address;
     private boolean active = true;
 
-    // ---------- Navegación ----------
     private User user;
     private DocumentType documentType;
     private List<Order> orders = new ArrayList<>();
-
-    // ---------- Reglas ----------
 
     public String getFullName() {
         return firstName + " " + lastName;
@@ -36,8 +33,6 @@ public class Customer extends AuditableEntity<Integer> {
     public void activate() {
         this.active = true;
     }
-
-    // ---------- Getters y setters ----------
 
     public Integer getUserId() {
         return userId;

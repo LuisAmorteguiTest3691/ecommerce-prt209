@@ -5,9 +5,6 @@ import com.thomasgreg.ecommerce.domain.promotions.entities.DiscountType;
 
 import java.math.BigDecimal;
 
-/**
- * Descuento aplicado a una orden. Sus datos son inmutables.
- */
 public class OrderDiscount extends EntityBase<Long> {
 
     private Long orderId;
@@ -15,7 +12,6 @@ public class OrderDiscount extends EntityBase<Long> {
     private final BigDecimal percentage;
     private final BigDecimal amount;
 
-    // ---------- Navegación ----------
     private Order order;
     private DiscountType discountType;
 
