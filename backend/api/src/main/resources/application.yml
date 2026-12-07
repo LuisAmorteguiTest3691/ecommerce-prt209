@@ -18,6 +18,7 @@ spring:
       hibernate:
         use_nationalized_character_data: true
         column_ordering_strategy: legacy
+        format_sql: true
 
   flyway:
     enabled: true
@@ -25,3 +26,15 @@ spring:
 
 server:
   port: 8080
+
+jwt-configuration:
+  valid-issuer: ecommerce-api
+  valid-audience: ecommerce-web
+  secret-key: ${JWT_SECRET}
+  expiration-minutes: 60
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    org.hibernate.orm.jdbc.bind: trace
+    org.springframework.web.servlet.DispatcherServlet: debug

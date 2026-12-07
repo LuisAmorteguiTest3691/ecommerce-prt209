@@ -16,12 +16,12 @@ GO
 -- 2. Login: la "llave" para entrar al SERVIDOR
 IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N'ecommerce_app')
     CREATE LOGIN ecommerce_app
-        WITH PASSWORD = N'amor3691$',
+        WITH PASSWORD = '<CONTRASEÑA>',
              DEFAULT_DATABASE = EcommerceDb,
              CHECK_POLICY = ON;
 GO
 
-ALTER LOGIN ecommerce_app WITH PASSWORD = N'amor3691$';
+ALTER LOGIN ecommerce_app WITH PASSWORD = '<CONTRASEÑA>';
 
 -- 3. Usuario: el permiso para entrar a ESTA base de datos
 USE EcommerceDb;
