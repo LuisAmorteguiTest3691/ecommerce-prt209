@@ -67,8 +67,13 @@ INSERT INTO PROMOTIONS.DiscountTypes (Id, CreatedAt, CreatedBy, IsActive, Code, 
 SELECT v.Id, SYSUTCDATETIME(), N'system', 1, v.Code, v.Name, v.Percentage, v.RequiresActivePeriod
 FROM (VALUES
     (1, N'TIME_RANGE', N'Descuento por rango de horario', 10.00, 1),
-    (2, N'RANDOM_ORDER', N'Descuento por pedido aleatorio', 50.00, 0),
+    (2, N'RANDOM_ORDER', N'Descuento por pedido aleatorio', 50.00, 1),
     (3, N'FREQUENT_CUSTOMER', N'Descuento por cliente frecuente', 5.00, 0)
 ) AS v (Id, Code, Name, Percentage, RequiresActivePeriod)
 WHERE NOT EXISTS (SELECT 1 FROM PROMOTIONS.DiscountTypes t WHERE t.Id = v.Id);
+GO
+
+UPDATE PROMOTIONS.DiscountTypes
+SET RequiresActivePeriod = 1
+WHERE Code = N'RANDOM_ORDER' AND RequiresActivePeriod = 0;
 GO

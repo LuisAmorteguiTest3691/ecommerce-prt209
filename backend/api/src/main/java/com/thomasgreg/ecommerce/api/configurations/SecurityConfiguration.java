@@ -66,6 +66,12 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/api/catalog/**").authenticated()
                         .requestMatchers("/api/catalog/**").hasRole("ADMIN")
                         .requestMatchers("/api/inventory/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/promotions/discount-periods/current").authenticated()
+                        .requestMatchers("/api/promotions/**").hasRole("ADMIN")
+                        .requestMatchers("/api/sales/orders/me/**").authenticated()
+                        .requestMatchers("/api/sales/orders/**").hasRole("ADMIN")
+                        .requestMatchers("/api/security/users/**", "/api/security/roles/**").hasRole("ADMIN")
+                        .requestMatchers("/api/reports/**", "/api/audit/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .bearerTokenResolver(bearerTokenResolver())

@@ -9,6 +9,7 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.security.entities.Use
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.interfaces.repositories.UserJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.interfaces.repositories.UserRoleJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.mappers.UserMapper;
+import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -33,6 +34,14 @@ public class UserRepositoryImpl extends BaseRepositoryImpl<User, UserJpaEntity, 
     @Override
     public Optional<User> getById(Integer id) {
         return userJpaRepository.findById(id).map(this::toDomainWithRoles);
+    }
+
+    @Override
+    public List<User> getAll() {
+        return userJpaRepository.findAll(Sort.sort(UserJpaEntity.class).by(UserJpaEntity::getUserName).ascending())
+                .stream()
+                .map(this::toDomainWithRoles)
+                .toList();
     }
 
     @Override

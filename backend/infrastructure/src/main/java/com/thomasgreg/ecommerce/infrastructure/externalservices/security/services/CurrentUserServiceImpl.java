@@ -11,9 +11,8 @@ public class CurrentUserServiceImpl implements CurrentUserService {
 
     @Override
     public String getUserName() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
+        Jwt jwt = currentToken();
+        if (jwt != null) {
             String userName = jwt.getClaimAsString("userName");
             if (userName != null && !userName.isBlank()) {
                 return userName;
@@ -21,5 +20,24 @@ public class CurrentUserServiceImpl implements CurrentUserService {
         }
 
         return SYSTEM_USER;
+    }
+
+    @Override
+    public Integer getUserId() {
+        Jwt jwt = currentToken();
+        if (jwt != null && jwt.getClaim("userId") instanceof Number userId) {
+            return userId.intValue();
+        }
+
+        return null;
+    }
+
+    private Jwt currentToken() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
+            return jwt;
+        }
+
+        return null;
     }
 }

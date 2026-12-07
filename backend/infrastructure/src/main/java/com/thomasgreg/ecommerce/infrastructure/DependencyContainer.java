@@ -62,6 +62,8 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.security.mappers.Role
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.mappers.UserMapper;
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.repositories.RoleRepositoryImpl;
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.repositories.UserRepositoryImpl;
+import com.thomasgreg.ecommerce.domain.audit.interfaces.services.AuditService;
+import com.thomasgreg.ecommerce.infrastructure.externalservices.audit.services.AuditServiceImpl;
 import jakarta.persistence.EntityManager;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -167,5 +169,10 @@ public class DependencyContainer {
     @Bean
     public CurrentUserService currentUserService() {
         return new CurrentUserServiceImpl();
+    }
+
+    @Bean
+    public AuditService auditService(AuditLogRepository auditLogRepository, CurrentUserService currentUserService) {
+        return new AuditServiceImpl(auditLogRepository, currentUserService);
     }
 }
