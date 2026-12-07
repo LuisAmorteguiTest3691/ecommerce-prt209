@@ -15,8 +15,10 @@ import com.thomasgreg.ecommerce.domain.sales.interfaces.repositories.CustomerRep
 import com.thomasgreg.ecommerce.domain.sales.interfaces.repositories.OrderRepository;
 import com.thomasgreg.ecommerce.domain.security.interfaces.repositories.RoleRepository;
 import com.thomasgreg.ecommerce.domain.security.interfaces.repositories.UserRepository;
+import com.thomasgreg.ecommerce.domain.security.interfaces.services.CurrentUserService;
 import com.thomasgreg.ecommerce.domain.security.interfaces.services.JwtService;
 import com.thomasgreg.ecommerce.infrastructure.externalservices.security.configurations.JwtConfiguration;
+import com.thomasgreg.ecommerce.infrastructure.externalservices.security.services.CurrentUserServiceImpl;
 import com.thomasgreg.ecommerce.infrastructure.externalservices.security.services.JwtServiceImpl;
 import com.thomasgreg.ecommerce.infrastructure.persistence.audit.interfaces.repositories.AuditLogJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.audit.mappers.AuditLogMapper;
@@ -160,5 +162,10 @@ public class DependencyContainer {
     @Bean
     public ReportRepository reportRepository(EntityManager entityManager) {
         return new ReportRepositoryImpl(entityManager);
+    }
+
+    @Bean
+    public CurrentUserService currentUserService() {
+        return new CurrentUserServiceImpl();
     }
 }

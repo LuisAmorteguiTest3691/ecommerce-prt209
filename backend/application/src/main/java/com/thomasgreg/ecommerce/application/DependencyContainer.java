@@ -31,6 +31,24 @@ import com.thomasgreg.ecommerce.application.catalog.services.product.GetProductB
 import com.thomasgreg.ecommerce.application.catalog.services.product.GetProductsServiceImpl;
 import com.thomasgreg.ecommerce.application.catalog.services.product.UpdateProductServiceImpl;
 import com.thomasgreg.ecommerce.domain.catalog.interfaces.repositories.ProductRepository;
+import com.thomasgreg.ecommerce.application.inventory.interfaces.services.inventory.GetInventoryByProductService;
+import com.thomasgreg.ecommerce.application.inventory.interfaces.services.inventory.GetLowStockService;
+import com.thomasgreg.ecommerce.application.inventory.interfaces.services.inventory.UpdateMinStockService;
+import com.thomasgreg.ecommerce.application.inventory.services.inventory.GetInventoryByProductServiceImpl;
+import com.thomasgreg.ecommerce.application.inventory.services.inventory.GetLowStockServiceImpl;
+import com.thomasgreg.ecommerce.application.inventory.services.inventory.UpdateMinStockServiceImpl;
+import com.thomasgreg.ecommerce.domain.inventory.interfaces.repositories.InventoryRepository;
+import com.thomasgreg.ecommerce.application.inventory.interfaces.services.movement.AdjustInventoryService;
+import com.thomasgreg.ecommerce.application.inventory.interfaces.services.movement.GetInventoryMovementsService;
+import com.thomasgreg.ecommerce.application.inventory.interfaces.services.movement.RegisterEntryService;
+import com.thomasgreg.ecommerce.application.inventory.interfaces.services.movement.RegisterExitService;
+import com.thomasgreg.ecommerce.application.inventory.services.movement.AdjustInventoryServiceImpl;
+import com.thomasgreg.ecommerce.application.inventory.services.movement.GetInventoryMovementsServiceImpl;
+import com.thomasgreg.ecommerce.application.inventory.services.movement.RegisterEntryServiceImpl;
+import com.thomasgreg.ecommerce.application.inventory.services.movement.RegisterExitServiceImpl;
+import com.thomasgreg.ecommerce.domain.common.repositories.UnitOfWork;
+import com.thomasgreg.ecommerce.domain.inventory.interfaces.repositories.InventoryMovementRepository;
+import com.thomasgreg.ecommerce.domain.security.interfaces.services.CurrentUserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -103,5 +121,58 @@ public class DependencyContainer {
     @Bean
     public DeactivateProductService deactivateProductService(ProductRepository productRepository) {
         return new DeactivateProductServiceImpl(productRepository);
+    }
+
+    @Bean
+    public GetInventoryByProductService getInventoryByProductService(InventoryRepository inventoryRepository,
+                                                                     ProductRepository productRepository) {
+        return new GetInventoryByProductServiceImpl(inventoryRepository, productRepository);
+    }
+
+    @Bean
+    public GetLowStockService getLowStockService(InventoryRepository inventoryRepository) {
+        return new GetLowStockServiceImpl(inventoryRepository);
+    }
+
+    @Bean
+    public UpdateMinStockService updateMinStockService(InventoryRepository inventoryRepository,
+                                                       ProductRepository productRepository) {
+        return new UpdateMinStockServiceImpl(inventoryRepository, productRepository);
+    }
+
+    @Bean
+    public GetInventoryMovementsService getInventoryMovementsService(
+            InventoryMovementRepository inventoryMovementRepository, ProductRepository productRepository) {
+        return new GetInventoryMovementsServiceImpl(inventoryMovementRepository, productRepository);
+    }
+
+    @Bean
+    public RegisterEntryService registerEntryService(InventoryRepository inventoryRepository,
+                                                     InventoryMovementRepository inventoryMovementRepository,
+                                                     ProductRepository productRepository,
+                                                     UnitOfWork unitOfWork,
+                                                     CurrentUserService currentUserService) {
+        return new RegisterEntryServiceImpl(inventoryRepository, inventoryMovementRepository, productRepository,
+                unitOfWork, currentUserService);
+    }
+
+    @Bean
+    public RegisterExitService registerExitService(InventoryRepository inventoryRepository,
+                                                   InventoryMovementRepository inventoryMovementRepository,
+                                                   ProductRepository productRepository,
+                                                   UnitOfWork unitOfWork,
+                                                   CurrentUserService currentUserService) {
+        return new RegisterExitServiceImpl(inventoryRepository, inventoryMovementRepository, productRepository,
+                unitOfWork, currentUserService);
+    }
+
+    @Bean
+    public AdjustInventoryService adjustInventoryService(InventoryRepository inventoryRepository,
+                                                         InventoryMovementRepository inventoryMovementRepository,
+                                                         ProductRepository productRepository,
+                                                         UnitOfWork unitOfWork,
+                                                         CurrentUserService currentUserService) {
+        return new AdjustInventoryServiceImpl(inventoryRepository, inventoryMovementRepository, productRepository,
+                unitOfWork, currentUserService);
     }
 }

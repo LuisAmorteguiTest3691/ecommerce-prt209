@@ -1,5 +1,6 @@
 package com.thomasgreg.ecommerce.infrastructure.persistence.config;
 
+import com.thomasgreg.ecommerce.domain.security.interfaces.services.CurrentUserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.auditing.DateTimeProvider;
@@ -19,8 +20,8 @@ import java.util.Optional;
 public class JpaAuditingConfig {
 
     @Bean
-    public AuditorAware<String> auditorProvider() {
-        return () -> Optional.of("system");
+    public AuditorAware<String> auditorProvider(CurrentUserService currentUserService) {
+        return () -> Optional.of(currentUserService.getUserName());
     }
 
     @Bean
