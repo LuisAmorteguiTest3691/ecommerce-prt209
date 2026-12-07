@@ -9,7 +9,6 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.security.entities.Use
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.interfaces.repositories.UserJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.interfaces.repositories.UserRoleJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.mappers.UserMapper;
-import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -17,7 +16,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@Repository
 public class UserRepositoryImpl extends BaseRepositoryImpl<User, UserJpaEntity, Integer> implements UserRepository {
 
     private final UserJpaRepository userJpaRepository;

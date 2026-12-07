@@ -6,11 +6,9 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.catalog.entities.Cate
 import com.thomasgreg.ecommerce.infrastructure.persistence.catalog.interfaces.repositories.CategoryJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.catalog.mappers.CategoryMapper;
 import com.thomasgreg.ecommerce.infrastructure.persistence.common.repositories.BaseRepositoryImpl;
-import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-@Repository
 public class CategoryRepositoryImpl extends BaseRepositoryImpl<Category, CategoryJpaEntity, Integer>
         implements CategoryRepository {
 

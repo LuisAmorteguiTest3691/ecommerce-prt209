@@ -11,13 +11,11 @@ import com.thomasgreg.ecommerce.domain.security.entities.User;
 import com.thomasgreg.ecommerce.domain.security.interfaces.repositories.RoleRepository;
 import com.thomasgreg.ecommerce.domain.security.interfaces.repositories.UserRepository;
 import com.thomasgreg.ecommerce.domain.security.interfaces.services.JwtService;
-import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
 
-@Service
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;

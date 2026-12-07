@@ -8,12 +8,10 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.inventory.interfaces.
 import com.thomasgreg.ecommerce.infrastructure.persistence.inventory.mappers.InventoryMapper;
 import com.thomasgreg.ecommerce.infrastructure.persistence.inventory.specifications.InventorySpecifications;
 import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
-@Repository
 public class InventoryRepositoryImpl extends BaseRepositoryImpl<Inventory, InventoryJpaEntity, Integer>
         implements InventoryRepository {
 

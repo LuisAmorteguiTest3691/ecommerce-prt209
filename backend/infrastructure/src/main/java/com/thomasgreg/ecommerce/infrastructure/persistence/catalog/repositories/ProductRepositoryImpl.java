@@ -12,12 +12,10 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.common.repositories.B
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
-@Repository
 public class ProductRepositoryImpl extends BaseRepositoryImpl<Product, ProductJpaEntity, Integer>
         implements ProductRepository {
 

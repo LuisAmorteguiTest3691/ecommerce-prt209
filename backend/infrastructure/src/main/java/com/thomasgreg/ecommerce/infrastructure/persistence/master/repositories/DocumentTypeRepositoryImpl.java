@@ -6,11 +6,9 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.common.repositories.B
 import com.thomasgreg.ecommerce.infrastructure.persistence.master.entities.DocumentTypeJpaEntity;
 import com.thomasgreg.ecommerce.infrastructure.persistence.master.interfaces.repositories.DocumentTypeJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.master.mappers.DocumentTypeMapper;
-import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-@Repository
 public class DocumentTypeRepositoryImpl extends BaseRepositoryImpl<DocumentType, DocumentTypeJpaEntity, Integer>
         implements DocumentTypeRepository {
 

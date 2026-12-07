@@ -6,12 +6,10 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.common.repositories.B
 import com.thomasgreg.ecommerce.infrastructure.persistence.promotions.entities.DiscountTypeJpaEntity;
 import com.thomasgreg.ecommerce.infrastructure.persistence.promotions.interfaces.repositories.DiscountTypeJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.promotions.mappers.DiscountTypeMapper;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
-@Repository
 public class DiscountTypeRepositoryImpl extends BaseRepositoryImpl<DiscountType, DiscountTypeJpaEntity, Short>
         implements DiscountTypeRepository {
 

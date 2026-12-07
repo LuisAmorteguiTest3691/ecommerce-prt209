@@ -6,11 +6,9 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.common.repositories.B
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.entities.RoleJpaEntity;
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.interfaces.repositories.RoleJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.mappers.RoleMapper;
-import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-@Repository
 public class RoleRepositoryImpl extends BaseRepositoryImpl<Role, RoleJpaEntity, Integer> implements RoleRepository {
 
     private final RoleJpaRepository roleJpaRepository;

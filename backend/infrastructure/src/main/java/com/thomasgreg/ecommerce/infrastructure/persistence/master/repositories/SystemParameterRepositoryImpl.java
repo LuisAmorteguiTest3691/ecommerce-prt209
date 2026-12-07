@@ -6,11 +6,9 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.common.repositories.B
 import com.thomasgreg.ecommerce.infrastructure.persistence.master.entities.SystemParameterJpaEntity;
 import com.thomasgreg.ecommerce.infrastructure.persistence.master.interfaces.repositories.SystemParameterJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.master.mappers.SystemParameterMapper;
-import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-@Repository
 public class SystemParameterRepositoryImpl extends BaseRepositoryImpl<SystemParameter, SystemParameterJpaEntity, Integer>
         implements SystemParameterRepository {
 

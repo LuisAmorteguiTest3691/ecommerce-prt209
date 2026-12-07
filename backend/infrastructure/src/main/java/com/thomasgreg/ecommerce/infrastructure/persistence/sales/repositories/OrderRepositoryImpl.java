@@ -7,12 +7,10 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.common.repositories.B
 import com.thomasgreg.ecommerce.infrastructure.persistence.sales.entities.OrderJpaEntity;
 import com.thomasgreg.ecommerce.infrastructure.persistence.sales.interfaces.repositories.OrderJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.sales.mappers.OrderMapper;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
-@Repository
 public class OrderRepositoryImpl extends BaseRepositoryImpl<Order, OrderJpaEntity, Long> implements OrderRepository {
 
     private final OrderJpaRepository orderJpaRepository;

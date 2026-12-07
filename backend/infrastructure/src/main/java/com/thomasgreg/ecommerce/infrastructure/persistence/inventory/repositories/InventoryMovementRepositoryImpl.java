@@ -6,11 +6,9 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.common.repositories.B
 import com.thomasgreg.ecommerce.infrastructure.persistence.inventory.entities.InventoryMovementJpaEntity;
 import com.thomasgreg.ecommerce.infrastructure.persistence.inventory.interfaces.repositories.InventoryMovementJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.inventory.mappers.InventoryMovementMapper;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-@Repository
 public class InventoryMovementRepositoryImpl
         extends BaseRepositoryImpl<InventoryMovement, InventoryMovementJpaEntity, Long>
         implements InventoryMovementRepository {

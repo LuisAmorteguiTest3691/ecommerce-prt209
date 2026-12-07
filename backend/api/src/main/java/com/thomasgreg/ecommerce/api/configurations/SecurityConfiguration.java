@@ -5,6 +5,8 @@ import com.thomasgreg.ecommerce.infrastructure.externalservices.security.configu
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -20,18 +22,31 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import tools.jackson.databind.json.JsonMapper;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
+
+    private static final String[] PUBLIC_ENDPOINTS = {
+            "/api/security/user/signin",
+            "/api/security/user/signup",
+            "/api/health",
+            "/v3/api-docs/**",
+            "/scalar/**"
+    };
 
     private final JwtConfiguration jwtConfiguration;
     private final JsonMapper jsonMapper;
@@ -47,11 +62,12 @@ public class SecurityConfiguration {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/security/user/signin", "/api/security/user/signup").permitAll()
-                        .requestMatchers("/api/health").permitAll()
-                        .requestMatchers("/v3/api-docs/**", "/scalar/**").permitAll()
+                        .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/catalog/**").authenticated()
+                        .requestMatchers("/api/catalog/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
+                        .bearerTokenResolver(bearerTokenResolver())
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
                         .authenticationEntryPoint((request, response, exception) -> writeError(response,
                                 "No estás autorizado. El token es inválido o no fue enviado.", 401))
@@ -72,6 +88,26 @@ public class SecurityConfiguration {
 
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(issuerValidator, audienceValidator));
         return decoder;
+    }
+
+    private BearerTokenResolver bearerTokenResolver() {
+        DefaultBearerTokenResolver defaultResolver = new DefaultBearerTokenResolver();
+        List<RequestMatcher> publicMatchers = Arrays.stream(PUBLIC_ENDPOINTS)
+                .map(pattern -> (RequestMatcher) PathPatternRequestMatcher.withDefaults().matcher(pattern))
+                .toList();
+
+        return request -> {
+            if (publicMatchers.stream().anyMatch(matcher -> matcher.matches(request))) {
+                return null;
+            }
+
+            String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+            if (header != null && header.trim().equalsIgnoreCase("Bearer")) {
+                return null;
+            }
+
+            return defaultResolver.resolve(request);
+        };
     }
 
     private JwtAuthenticationConverter jwtAuthenticationConverter() {

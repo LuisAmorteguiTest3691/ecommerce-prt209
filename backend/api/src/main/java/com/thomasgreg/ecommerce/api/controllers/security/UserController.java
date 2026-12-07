@@ -7,7 +7,6 @@ import com.thomasgreg.ecommerce.application.security.interfaces.services.UserSer
 import com.thomasgreg.ecommerce.domain.common.entities.ResponseBase;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,13 +26,13 @@ public class UserController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<ResponseBase<Boolean>> signUp(@Valid @RequestBody UserRequest request) {
+    public ResponseEntity<ResponseBase<Boolean>> signUp(@RequestBody UserRequest request) {
         ResponseBase<Boolean> response = userService.signUp(request);
         return ResponseEntity.status(response.getStatusCode()).body(response);
     }
 
     @PostMapping("/signin")
-    public ResponseEntity<ResponseBase<LoginResponse>> signIn(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<ResponseBase<LoginResponse>> signIn(@RequestBody LoginRequest request) {
         ResponseBase<LoginResponse> response = userService.signIn(request);
         return ResponseEntity.status(response.getStatusCode()).body(response);
     }

@@ -8,12 +8,10 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.promotions.interfaces
 import com.thomasgreg.ecommerce.infrastructure.persistence.promotions.mappers.DiscountPeriodMapper;
 import com.thomasgreg.ecommerce.infrastructure.persistence.promotions.specifications.DiscountPeriodSpecifications;
 import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-@Repository
 public class DiscountPeriodRepositoryImpl extends BaseRepositoryImpl<DiscountPeriod, DiscountPeriodJpaEntity, Integer>
         implements DiscountPeriodRepository {
 

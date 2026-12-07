@@ -27,6 +27,9 @@ spring:
 server:
   port: 8080
 
+scalar:
+  persist-auth: true
+
 jwt-configuration:
   valid-issuer: ecommerce-api
   valid-audience: ecommerce-web

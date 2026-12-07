@@ -6,11 +6,9 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.common.repositories.B
 import com.thomasgreg.ecommerce.infrastructure.persistence.sales.entities.CustomerJpaEntity;
 import com.thomasgreg.ecommerce.infrastructure.persistence.sales.interfaces.repositories.CustomerJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.sales.mappers.CustomerMapper;
-import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-@Repository
 public class CustomerRepositoryImpl extends BaseRepositoryImpl<Customer, CustomerJpaEntity, Integer>
         implements CustomerRepository {
 
