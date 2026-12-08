@@ -10,3 +10,11 @@ export interface ApiError {
   statusCode: number
   message: string
 }
+
+export interface PagedResponse<T> {
+  content: T[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}

@@ -5,15 +5,24 @@ import Column from 'primevue/column'
 import DataTable, {
   type DataTableFilterMeta,
   type DataTableFilterMetaData,
+  type DataTablePageEvent,
 } from 'primevue/datatable'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import Tag from 'primevue/tag'
-import { computed, ref, useSlots } from 'vue'
+import { computed, onBeforeUnmount, ref, useSlots, watch } from 'vue'
 
-import type { TableColumn } from '../types/table.types'
+import type {
+  TableColumn,
+  TableColumnOption,
+  TableFilterValues,
+  TableLazyEvent,
+} from '../types/table.types'
+import { formatCurrency } from '../utils/format'
+
+const SEARCH_DELAY_MS = 400
 
 const props = withDefaults(
   defineProps<{
@@ -23,35 +32,57 @@ const props = withDefaults(
     loading?: boolean
     emptyMessage?: string
     searchPlaceholder?: string
+    lazy?: boolean
+    totalRecords?: number
   }>(),
   {
     dataKey: 'id',
     loading: false,
     emptyMessage: 'No hay registros.',
     searchPlaceholder: 'Buscar...',
+    lazy: false,
+    totalRecords: 0,
   },
 )
 
+const emit = defineEmits<{
+  lazyLoad: [event: TableLazyEvent]
+}>()
+
 const slots = useSlots()
+
+const first = ref(0)
+const pageSize = ref(10)
+let searchTimer: ReturnType<typeof setTimeout> | undefined
 
 const globalFilterFields = computed(() =>
   props.columns
-    .filter((column) => column.filterable && column.type !== 'boolean')
+    .filter((column) => column.filterable && isTextColumn(column))
     .map((column) => column.field),
 )
+
+function isTextColumn(column: TableColumn): boolean {
+  return column.type === undefined || column.type === 'text'
+}
+
+function usesMatchModes(column: TableColumn): boolean {
+  return !props.lazy && isTextColumn(column)
+}
 
 function createFilters(): DataTableFilterMeta {
   const filters: DataTableFilterMeta = {
     global: { value: null, matchMode: FilterMatchMode.CONTAINS },
   }
   for (const column of props.columns.filter((candidate) => candidate.filterable)) {
-    filters[column.field] =
-      column.type === 'boolean'
-        ? { value: null, matchMode: FilterMatchMode.EQUALS }
-        : {
-            operator: FilterOperator.AND,
-            constraints: [{ value: null, matchMode: FilterMatchMode.CONTAINS }],
-          }
+    filters[column.field] = usesMatchModes(column)
+      ? {
+          operator: FilterOperator.AND,
+          constraints: [{ value: null, matchMode: FilterMatchMode.CONTAINS }],
+        }
+      : {
+          value: null,
+          matchMode: isTextColumn(column) ? FilterMatchMode.CONTAINS : FilterMatchMode.EQUALS,
+        }
   }
   return filters
 }
@@ -75,16 +106,74 @@ const hasActiveFilters = computed(() =>
   }),
 )
 
-function clearFilters() {
-  filters.value = createFilters()
+function currentFilterValues(): TableFilterValues {
+  const values: TableFilterValues = {}
+  for (const [field, filter] of Object.entries(filters.value)) {
+    if (typeof filter === 'string') {
+      continue
+    }
+    const value = 'constraints' in filter ? filter.constraints[0]?.value : filter.value
+    if (value !== null && value !== undefined && value !== '') {
+      values[field] = value
+    }
+  }
+  return values
 }
 
-function booleanOptions(column: TableColumn) {
+function emitLazyLoad() {
+  emit('lazyLoad', {
+    page: Math.floor(first.value / pageSize.value),
+    rows: pageSize.value,
+    filters: currentFilterValues(),
+  })
+}
+
+function reloadFromFirstPage() {
+  first.value = 0
+  if (props.lazy) {
+    emitLazyLoad()
+  }
+}
+
+function onPage(event: DataTablePageEvent) {
+  first.value = event.first
+  pageSize.value = event.rows
+  if (props.lazy) {
+    emitLazyLoad()
+  }
+}
+
+function clearFilters() {
+  filters.value = createFilters()
+  reloadFromFirstPage()
+}
+
+watch(globalSearch, () => {
+  if (!props.lazy) {
+    return
+  }
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(reloadFromFirstPage, SEARCH_DELAY_MS)
+})
+
+onBeforeUnmount(() => clearTimeout(searchTimer))
+
+function booleanOptions(column: TableColumn): TableColumnOption[] {
   return [
     { label: column.trueLabel ?? 'Sí', value: true },
     { label: column.falseLabel ?? 'No', value: false },
   ]
 }
+
+function optionLabel(column: TableColumn, value: unknown): string {
+  return column.options?.find((option) => option.value === value)?.label ?? ''
+}
+
+function cellValue(row: unknown, field: string): unknown {
+  return (row as Record<string, unknown>)[field]
+}
+
+defineExpose({ reload: emitLazyLoad })
 </script>
 
 <template>
@@ -111,13 +200,16 @@ function booleanOptions(column: TableColumn) {
 
   <DataTable
     v-model:filters="filters"
+    v-model:first="first"
     :value="rows"
     :data-key="dataKey"
     :loading="loading"
+    :lazy="lazy"
+    :total-records="lazy ? totalRecords : undefined"
     :global-filter-fields="globalFilterFields"
     filter-display="menu"
     paginator
-    :rows="10"
+    :rows="pageSize"
     :rows-per-page-options="[10, 25, 50]"
     paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport"
     current-page-report-template="{first} - {last} de {totalRecords}"
@@ -128,6 +220,8 @@ function booleanOptions(column: TableColumn) {
     striped-rows
     removable-sort
     size="small"
+    @page="onPage"
+    @filter="reloadFromFirstPage"
   >
     <template #empty>{{ emptyMessage }}</template>
     <template #loading>Cargando...</template>
@@ -135,29 +229,43 @@ function booleanOptions(column: TableColumn) {
     <Column
       v-for="column in columns"
       :key="column.field"
+      :column-key="column.field"
       :field="column.field"
       :header="column.header"
-      :sortable="column.sortable"
+      :sortable="column.sortable && !lazy"
       :data-type="column.type === 'boolean' ? 'boolean' : 'text'"
-      :show-filter-match-modes="column.type !== 'boolean'"
-      :show-filter-operator="column.type !== 'boolean'"
-      :show-add-button="column.type !== 'boolean'"
+      :show-filter-match-modes="usesMatchModes(column)"
+      :show-filter-operator="usesMatchModes(column)"
+      :show-add-button="usesMatchModes(column)"
       :style="column.width ? { width: column.width } : undefined"
     >
       <template v-if="column.type === 'boolean'" #body="{ data }">
         <Tag
-          :value="data[column.field] ? (column.trueLabel ?? 'Sí') : (column.falseLabel ?? 'No')"
-          :severity="data[column.field] ? 'success' : 'secondary'"
+          :value="
+            cellValue(data, column.field) ? (column.trueLabel ?? 'Sí') : (column.falseLabel ?? 'No')
+          "
+          :severity="cellValue(data, column.field) ? 'success' : 'secondary'"
         />
       </template>
+      <template v-else-if="column.type === 'select'" #body="{ data }">
+        {{ optionLabel(column, cellValue(data, column.field)) }}
+      </template>
+      <template v-else-if="column.type === 'currency'" #body="{ data }">
+        <span class="block text-right tabular-nums">
+          {{ formatCurrency(cellValue(data, column.field) as number) }}
+        </span>
+      </template>
+
       <template v-if="column.filterable" #filter="{ filterModel }">
         <Select
-          v-if="column.type === 'boolean'"
+          v-if="column.type === 'boolean' || column.type === 'select'"
           v-model="filterModel.value"
-          :options="booleanOptions(column)"
+          :options="column.type === 'boolean' ? booleanOptions(column) : column.options"
           option-label="label"
           option-value="value"
           placeholder="Todos"
+          :filter="column.type === 'select'"
+          auto-filter-focus
         />
         <InputText v-else v-model="filterModel.value" placeholder="Escribe para filtrar" />
       </template>
@@ -165,6 +273,7 @@ function booleanOptions(column: TableColumn) {
 
     <Column
       v-if="slots.actions"
+      column-key="actions"
       header="Acciones"
       :reorderable-column="false"
       class="w-32 text-center"
