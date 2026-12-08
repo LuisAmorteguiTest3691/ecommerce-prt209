@@ -6,6 +6,7 @@ export interface MenuItem {
 
 export interface MenuSection {
   title: string
+  icon: string
   adminOnly: boolean
   items: MenuItem[]
 }
@@ -13,6 +14,7 @@ export interface MenuSection {
 export const menuSections: MenuSection[] = [
   {
     title: 'Tienda',
+    icon: 'pi pi-shopping-cart',
     adminOnly: false,
     items: [
       { label: 'Inicio', icon: 'pi pi-home', routeName: 'home' },
@@ -22,6 +24,7 @@ export const menuSections: MenuSection[] = [
   },
   {
     title: 'Administración',
+    icon: 'pi pi-cog',
     adminOnly: true,
     items: [
       { label: 'Categorías', icon: 'pi pi-tags', routeName: 'categories' },

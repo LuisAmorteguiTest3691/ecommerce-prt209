@@ -1,5 +1,4 @@
 import '@fontsource-variable/inter'
-import '@fontsource-variable/montserrat'
 import 'primeicons/primeicons.css'
 import './assets/main.css'
 

@@ -145,7 +145,7 @@ async function submit() {
             />
           </form>
         </section>
-        <p class="mt-6 text-center font-display text-xs tracking-[0.2em] text-white/80 uppercase">
+        <p class="mt-6 text-center text-xs font-medium tracking-wider text-white/80 uppercase">
           E-commerce · Prueba técnica PRT-209
         </p>
       </main>

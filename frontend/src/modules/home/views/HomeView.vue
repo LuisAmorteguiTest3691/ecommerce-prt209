@@ -93,16 +93,14 @@ const tiles = computed(() =>
 }
 
 .tile-section {
-  font-family: var(--font-display);
   font-size: 0.65rem;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.08em;
   opacity: 0.7;
   text-transform: uppercase;
 }
 
 .tile-title {
   margin-top: 0.15rem;
-  font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 700;
 }
