@@ -3,7 +3,7 @@ import Button from 'primevue/button'
 import Tab from 'primevue/tab'
 import TabList from 'primevue/tablist'
 import Tabs from 'primevue/tabs'
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch, type CSSProperties } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 
 import logo from '@/assets/images/thomas-greg-logo.png'
@@ -11,18 +11,26 @@ import { useAuthStore } from '@/modules/auth/store/auth.store'
 
 import { menuSections } from './menu'
 
+const RING_RADIUS_PX = 300
+const RING_STEP_DEG = 26
+const RING_LIFT_PX = 26
+const RING_TILT_FACTOR = 0.6
+const RING_VISIBLE_DEG = 105
+const WHEEL_THROTTLE_MS = 140
+const RETURN_TO_ACTIVE_MS = 2500
+const DRAG_PX_PER_STEP = 110
+const DRAG_THRESHOLD_PX = 6
+const DRAG_MOMENTUM_MS = 180
+
 const authStore = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 
-const track = ref<HTMLElement | null>(null)
-const indicator = reactive({ left: 0, width: 0, visible: false })
-const canScrollLeft = ref(false)
-const canScrollRight = ref(false)
-
 const visibleSections = computed(() =>
   menuSections.filter((section) => !section.adminOnly || authStore.isAdmin),
 )
+
+const ringItems = computed(() => visibleSections.value.flatMap((section) => section.items))
 
 const initials = computed(() => authStore.user?.userName.slice(0, 2).toUpperCase() ?? '')
 
@@ -57,66 +65,145 @@ async function goToCrumb(crumb: Crumb) {
   }
 }
 
-function updateScrollState() {
-  const element = track.value
-  if (!element) {
-    return
-  }
-  canScrollLeft.value = element.scrollLeft > 4
-  canScrollRight.value = element.scrollLeft + element.clientWidth < element.scrollWidth - 4
+const activeIndex = computed(() =>
+  ringItems.value.findIndex((item) => item.routeName === currentRouteName.value),
+)
+
+const focus = ref(Math.max(activeIndex.value, 0))
+let lastWheelAt = 0
+let returnTimer: ReturnType<typeof setTimeout> | undefined
+
+const dragging = ref(false)
+const drag = {
+  pointerId: -1,
+  startX: 0,
+  startFocus: 0,
+  lastX: 0,
+  lastTime: 0,
+  velocity: 0,
+  moved: false,
 }
 
-function updateIndicator(behavior: ScrollBehavior = 'smooth') {
-  const element = track.value
-  const activeTab = element?.querySelector<HTMLElement>('.tab.is-active')
-  if (!element || !activeTab) {
-    indicator.visible = false
-    return
-  }
-  indicator.left = activeTab.offsetLeft
-  indicator.width = activeTab.offsetWidth
-  indicator.visible = true
-  element.scrollTo({
-    left: activeTab.offsetLeft - (element.clientWidth - activeTab.offsetWidth) / 2,
-    behavior,
-  })
-  updateScrollState()
+function wrapOffset(value: number): number {
+  const count = ringItems.value.length
+  const wrapped = ((value % count) + count) % count
+  return wrapped > count / 2 ? wrapped - count : wrapped
 }
 
-function scrollTabs(direction: 1 | -1) {
-  track.value?.scrollBy({ left: direction * track.value.clientWidth * 0.6, behavior: 'smooth' })
+function spinTo(index: number) {
+  focus.value += wrapOffset(index - focus.value)
+}
+
+function spinToActive() {
+  if (activeIndex.value >= 0) {
+    spinTo(activeIndex.value)
+  }
+}
+
+function scheduleReturn() {
+  clearTimeout(returnTimer)
+  returnTimer = setTimeout(spinToActive, RETURN_TO_ACTIVE_MS)
+}
+
+function spin(direction: number) {
+  focus.value += direction
+  scheduleReturn()
 }
 
 function onWheel(event: WheelEvent) {
-  const element = track.value
-  if (!element || element.scrollWidth <= element.clientWidth || event.deltaY === 0) {
+  const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX
+  if (delta === 0) {
     return
   }
   event.preventDefault()
-  element.scrollBy({ left: event.deltaY, behavior: 'smooth' })
+  const now = performance.now()
+  if (now - lastWheelAt < WHEEL_THROTTLE_MS) {
+    return
+  }
+  lastWheelAt = now
+  spin(Math.sign(delta))
 }
 
-function onResize() {
-  updateIndicator('instant')
+function onPointerDown(event: PointerEvent) {
+  if (event.button !== 0) {
+    return
+  }
+  clearTimeout(returnTimer)
+  drag.pointerId = event.pointerId
+  drag.startX = event.clientX
+  drag.startFocus = focus.value
+  drag.lastX = event.clientX
+  drag.lastTime = performance.now()
+  drag.velocity = 0
+  drag.moved = false
 }
 
-watch(
-  () => route.fullPath,
-  async () => {
-    await nextTick()
-    updateIndicator()
-  },
-)
+function onPointerMove(event: PointerEvent) {
+  if (event.pointerId !== drag.pointerId) {
+    return
+  }
+  const deltaX = event.clientX - drag.startX
+  if (!drag.moved) {
+    if (Math.abs(deltaX) < DRAG_THRESHOLD_PX) {
+      return
+    }
+    drag.moved = true
+    dragging.value = true
+    const stage = event.currentTarget as HTMLElement
+    stage.setPointerCapture(event.pointerId)
+  }
+  const now = performance.now()
+  drag.velocity = (event.clientX - drag.lastX) / Math.max(now - drag.lastTime, 1)
+  drag.lastX = event.clientX
+  drag.lastTime = now
+  focus.value = drag.startFocus - deltaX / DRAG_PX_PER_STEP
+}
 
-onMounted(async () => {
-  await nextTick()
-  updateIndicator('instant')
-  window.addEventListener('resize', onResize)
-  await document.fonts.ready
-  updateIndicator('instant')
-})
+function onPointerUp(event: PointerEvent) {
+  if (event.pointerId !== drag.pointerId) {
+    return
+  }
+  drag.pointerId = -1
+  if (!drag.moved) {
+    return
+  }
+  dragging.value = false
+  const momentum = (-drag.velocity * DRAG_MOMENTUM_MS) / DRAG_PX_PER_STEP
+  focus.value = Math.round(focus.value + momentum)
+  scheduleReturn()
+}
 
-onBeforeUnmount(() => window.removeEventListener('resize', onResize))
+function onClickCapture(event: MouseEvent) {
+  if (drag.moved) {
+    event.preventDefault()
+    event.stopPropagation()
+    drag.moved = false
+  }
+}
+
+function isFocused(index: number): boolean {
+  return Math.abs(wrapOffset(index - focus.value)) < 0.5
+}
+
+function ringStyle(index: number): CSSProperties {
+  const offset = wrapOffset(index - focus.value)
+  const angle = offset * RING_STEP_DEG
+  const radians = (angle * Math.PI) / 180
+  const hidden = Math.abs(angle) > RING_VISIBLE_DEG
+  const x = RING_RADIUS_PX * Math.sin(radians)
+  const z = RING_RADIUS_PX * (Math.cos(radians) - 1)
+  const y = -RING_LIFT_PX * (1 - Math.cos(radians))
+  return {
+    transform: `translateX(-50%) translate3d(${x}px, ${y}px, ${z}px) rotateY(${-angle * RING_TILT_FACTOR}deg)`,
+    opacity: hidden ? 0 : Math.max(0.12, Math.cos(radians * 0.85)),
+    zIndex: 1000 - Math.round(Math.abs(offset) * 10),
+    pointerEvents: hidden ? 'none' : 'auto',
+  }
+}
+
+watch(activeIndex, spinToActive)
+
+onBeforeUnmount(() => clearTimeout(returnTimer))
 
 async function logout() {
   authStore.logout()
@@ -154,53 +241,34 @@ async function logout() {
         </div>
       </div>
 
-      <nav class="tabs-nav mx-auto max-w-[1400px] px-4 lg:px-8" aria-label="Menú principal">
-        <button
-          type="button"
-          class="scroll-button is-left"
-          :class="{ 'is-visible': canScrollLeft }"
-          aria-label="Desplazar menú a la izquierda"
-          @click="scrollTabs(-1)"
-        >
-          <i class="pi pi-chevron-left" />
-        </button>
-
+      <nav class="ring-nav mx-auto max-w-[1400px] px-4 lg:px-8" aria-label="Menú principal">
         <div
-          ref="track"
-          class="tabs"
-          :class="{ 'fade-left': canScrollLeft, 'fade-right': canScrollRight }"
-          @scroll.passive="updateScrollState"
+          class="ring-stage"
+          :class="{ 'is-dragging': dragging }"
           @wheel="onWheel"
+          @pointerdown="onPointerDown"
+          @pointermove="onPointerMove"
+          @pointerup="onPointerUp"
+          @pointercancel="onPointerUp"
+          @click.capture="onClickCapture"
         >
-          <span
-            class="tab-indicator"
-            :class="{ 'is-visible': indicator.visible }"
-            :style="{ translate: `${indicator.left}px 0`, width: `${indicator.width}px` }"
-            aria-hidden="true"
-          />
-          <template v-for="section in visibleSections" :key="section.title">
-            <RouterLink
-              v-for="item in section.items"
-              :key="item.routeName"
-              :to="{ name: item.routeName }"
-              class="tab"
-              exact-active-class="is-active"
-            >
-              <i :class="item.icon" class="tab-icon" />
-              <span class="tab-label">{{ item.label }}</span>
-            </RouterLink>
-          </template>
+          <span class="ring-horizon" aria-hidden="true" />
+          <span class="ring-pointer" aria-hidden="true" />
+          <RouterLink
+            v-for="(item, index) in ringItems"
+            :key="item.routeName"
+            :to="{ name: item.routeName }"
+            class="tab"
+            :class="{ 'is-focused': isFocused(index) }"
+            exact-active-class="is-active"
+            draggable="false"
+            :style="ringStyle(index)"
+            :tabindex="ringStyle(index).pointerEvents === 'none' ? -1 : 0"
+          >
+            <i :class="item.icon" class="tab-icon" />
+            <span class="tab-label">{{ item.label }}</span>
+          </RouterLink>
         </div>
-
-        <button
-          type="button"
-          class="scroll-button is-right"
-          :class="{ 'is-visible': canScrollRight }"
-          aria-label="Desplazar menú a la derecha"
-          @click="scrollTabs(1)"
-        >
-          <i class="pi pi-chevron-right" />
-        </button>
       </nav>
     </header>
 
@@ -256,94 +324,90 @@ async function logout() {
   font-weight: 700;
 }
 
-.tabs-nav {
+.ring-nav {
   position: relative;
 }
 
-.tabs {
+.ring-stage {
   position: relative;
-  display: flex;
-  align-items: stretch;
-  margin-top: 1rem;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  --fade-left: 0px;
-  --fade-right: 0px;
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0,
-    #000 var(--fade-left),
-    #000 calc(100% - var(--fade-right)),
-    transparent 100%
-  );
+  height: 6rem;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  perspective: 900px;
+  perspective-origin: 50% 0%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  mask-image: linear-gradient(90deg, transparent 0, #000 15%, #000 85%, transparent 100%);
 }
 
-.tabs::-webkit-scrollbar {
-  display: none;
+.ring-stage.is-dragging {
+  cursor: grabbing;
 }
 
-.tabs.fade-left {
-  --fade-left: 3rem;
-}
-
-.tabs.fade-right {
-  --fade-right: 3rem;
-}
-
-.tab-indicator {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 0;
-  background: linear-gradient(180deg, #8cc63f, #5fa83a);
-  box-shadow: 0 -6px 20px -6px rgb(140 198 63 / 0.7);
-  opacity: 0;
-  pointer-events: none;
+.ring-stage.is-dragging .tab {
   transition:
-    translate 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.3s ease;
+    scale 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.4s ease;
 }
 
-.tab-indicator::before {
+.ring-horizon {
   position: absolute;
-  top: 0;
+  right: 10%;
   bottom: 0;
-  left: 0;
-  width: 3px;
-  background: #ffffff;
-  content: '';
+  left: 10%;
+  height: 2.5rem;
+  background: radial-gradient(ellipse at 50% 100%, rgb(140 198 63 / 0.35), transparent 70%);
+  pointer-events: none;
 }
 
-.tab-indicator.is-visible {
-  opacity: 1;
+.ring-pointer {
+  position: absolute;
+  top: 0.15rem;
+  left: 50%;
+  z-index: 200;
+  width: 0;
+  height: 0;
+  border-top: 0.55rem solid #8cc63f;
+  border-right: 0.5rem solid transparent;
+  border-left: 0.5rem solid transparent;
+  filter: drop-shadow(0 0 6px rgb(140 198 63 / 0.9));
+  translate: -50% 0;
 }
 
 .tab {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
   display: flex;
-  min-width: 6.5rem;
-  flex: none;
+  width: 7.5rem;
+  height: 4.6rem;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
   overflow: hidden;
-  padding: 0.7rem 0.9rem 0.8rem;
-  border-left: 1px solid rgb(255 255 255 / 0.15);
-  color: rgb(255 255 255 / 0.75);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-bottom: none;
+  background: rgb(0 50 26 / 0.92);
+  color: rgb(255 255 255 / 0.8);
+  backface-visibility: hidden;
+  transform-origin: center bottom;
   transition:
-    background-color 0.25s ease,
-    color 0.35s ease;
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.6s ease,
+    scale 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.4s ease;
 }
 
 .tab::before {
   position: absolute;
   top: 0;
-  left: -1px;
+  left: 0;
   width: 3px;
   height: 0;
   background: #8cc63f;
@@ -353,10 +417,6 @@ async function logout() {
 
 .tab:hover::before {
   height: 40%;
-}
-
-.tab.is-active::before {
-  height: 0;
 }
 
 .tab::after {
@@ -379,8 +439,9 @@ async function logout() {
 }
 
 .tab:hover {
-  background: rgb(255 255 255 / 0.08);
+  background-color: rgb(0 79 40 / 0.95);
   color: #ffffff;
+  scale: 1.05;
 }
 
 .tab:hover::after {
@@ -392,13 +453,26 @@ async function logout() {
   outline-offset: -2px;
 }
 
+.tab.is-focused:not(.is-active) {
+  border-color: rgb(140 198 63 / 0.8);
+  box-shadow: 0 0 18px -4px rgb(140 198 63 / 0.6);
+  color: #ffffff;
+}
+
 .tab.is-active {
-  background: transparent;
+  border-color: transparent;
+  background: linear-gradient(180deg, #8cc63f, #5fa83a);
+  box-shadow: 0 -8px 26px -4px rgb(140 198 63 / 0.8);
   color: #00241a;
 }
 
+.tab.is-active::before {
+  height: 100%;
+  background: #ffffff;
+}
+
 .tab-icon {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -406,53 +480,15 @@ async function logout() {
   translate: 0 -2px;
 }
 
+.tab.is-active .tab-icon {
+  animation: ring-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 .tab-label {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
-}
-
-.scroll-button {
-  position: absolute;
-  bottom: 1.1rem;
-  z-index: 3;
-  display: flex;
-  width: 2.25rem;
-  height: 2.25rem;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgb(255 255 255 / 0.3);
-  border-radius: 9999px;
-  background: rgb(0 36 19 / 0.85);
-  box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.6);
-  color: #ffffff;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  scale: 0.8;
-  transition:
-    opacity 0.3s ease,
-    scale 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.2s ease;
-}
-
-.scroll-button.is-visible {
-  opacity: 1;
-  pointer-events: auto;
-  scale: 1;
-}
-
-.scroll-button:hover {
-  background: #5fa83a;
-}
-
-.scroll-button.is-left {
-  left: 0.25rem;
-}
-
-.scroll-button.is-right {
-  right: 0.25rem;
 }
 
 .page-tabs {
@@ -479,6 +515,15 @@ async function logout() {
   font-size: 0.95rem;
 }
 
+@keyframes ring-pop {
+  from {
+    scale: 0.6;
+  }
+  to {
+    scale: 1;
+  }
+}
+
 @keyframes tab-flash {
   from {
     left: -80%;
@@ -489,17 +534,13 @@ async function logout() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tabs {
-    scroll-behavior: auto;
-  }
-
-  .tab:hover::after {
-    animation: none;
-  }
-
-  .tab-indicator,
-  .scroll-button {
+  .tab {
     transition: none;
+  }
+
+  .tab:hover::after,
+  .tab.is-active .tab-icon {
+    animation: none;
   }
 }
 </style>
