@@ -20,6 +20,7 @@ export const menuSections: MenuSection[] = [
       { label: 'Inicio', icon: 'pi pi-home', routeName: 'home' },
       { label: 'Catálogo', icon: 'pi pi-shop', routeName: 'shop' },
       { label: 'Mis pedidos', icon: 'pi pi-shopping-bag', routeName: 'my-orders' },
+      { label: 'Mi perfil', icon: 'pi pi-id-card', routeName: 'my-profile' },
     ],
   },
   {

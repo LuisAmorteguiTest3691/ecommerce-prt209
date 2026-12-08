@@ -3,8 +3,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/modules/auth/store/auth.store'
 import AppLayout from '@/modules/common/layout/AppLayout.vue'
 
-const ComingSoonView = () => import('@/modules/common/views/ComingSoonView.vue')
-
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -33,14 +31,20 @@ const router = createRouter({
         {
           path: 'tienda',
           name: 'shop',
-          component: ComingSoonView,
+          component: () => import('@/modules/shop/views/ShopView.vue'),
           meta: { title: 'Catálogo' },
         },
         {
           path: 'mis-pedidos',
           name: 'my-orders',
-          component: ComingSoonView,
+          component: () => import('@/modules/orders/views/MyOrdersView.vue'),
           meta: { title: 'Mis pedidos' },
+        },
+        {
+          path: 'mi-perfil',
+          name: 'my-profile',
+          component: () => import('@/modules/customers/views/ProfileView.vue'),
+          meta: { title: 'Mi perfil' },
         },
         {
           path: 'admin/categorias',
@@ -75,19 +79,19 @@ const router = createRouter({
         {
           path: 'admin/usuarios',
           name: 'users',
-          component: ComingSoonView,
+          component: () => import('@/modules/users/views/UsersView.vue'),
           meta: { title: 'Usuarios', adminOnly: true },
         },
         {
           path: 'admin/reportes',
           name: 'reports',
-          component: ComingSoonView,
+          component: () => import('@/modules/reports/views/ReportsView.vue'),
           meta: { title: 'Reportes', adminOnly: true },
         },
         {
           path: 'admin/auditoria',
           name: 'audit',
-          component: ComingSoonView,
+          component: () => import('@/modules/audit/views/AuditView.vue'),
           meta: { title: 'Auditoría', adminOnly: true },
         },
       ],

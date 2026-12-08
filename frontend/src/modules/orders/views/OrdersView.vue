@@ -9,8 +9,10 @@ import type { ApiError } from '@/modules/common/http/types'
 import type { TableColumn, TableLazyEvent } from '@/modules/common/types/table.types'
 
 import { orderApi } from '../api/orderApi'
+import OrderDetailDrawer from '../components/OrderDetailDrawer.vue'
 import {
   ORDER_STATUS_IDS,
+  ORDER_STATUS_OPTIONS,
   OrderStatus,
   type Order,
   type OrderSearchParams,
@@ -24,6 +26,8 @@ const orders = ref<Order[]>([])
 const totalRecords = ref(0)
 const loading = ref(false)
 const lastLazyEvent = ref<TableLazyEvent>({ page: 0, rows: 10, filters: {} })
+const detailVisible = ref(false)
+const selectedOrder = ref<Order | null>(null)
 
 const columns: TableColumn[] = [
   { field: 'orderNumber', header: 'Pedido', width: '12rem' },
@@ -45,11 +49,7 @@ const columns: TableColumn[] = [
     type: 'select',
     filterable: true,
     width: '10rem',
-    options: [
-      { label: 'Pendiente', value: OrderStatus.Pending, severity: 'warn' },
-      { label: 'Pagado', value: OrderStatus.Paid, severity: 'success' },
-      { label: 'Cancelado', value: OrderStatus.Cancelled, severity: 'secondary' },
-    ],
+    options: ORDER_STATUS_OPTIONS,
   },
 ]
 
@@ -87,6 +87,11 @@ function showError(error: unknown) {
     detail: (error as ApiError).message,
     life: 5000,
   })
+}
+
+function openDetail(order: Order) {
+  selectedOrder.value = order
+  detailVisible.value = true
 }
 
 function confirmCancel(order: Order) {
@@ -133,6 +138,15 @@ onMounted(reloadOrders)
       </template>
       <template #actions="{ row }">
         <Button
+          icon="pi pi-eye"
+          text
+          rounded
+          size="small"
+          aria-label="Ver detalle"
+          v-tooltip.top="'Ver detalle'"
+          @click="openDetail(row)"
+        />
+        <Button
           icon="pi pi-times-circle"
           severity="danger"
           text
@@ -145,5 +159,6 @@ onMounted(reloadOrders)
         />
       </template>
     </DataTableView>
+    <OrderDetailDrawer v-model:visible="detailVisible" :order="selectedOrder" />
   </section>
 </template>

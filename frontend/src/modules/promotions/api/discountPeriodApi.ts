@@ -8,6 +8,9 @@ export const discountPeriodApi = {
   getAll() {
     return http.get<DiscountPeriod[]>(BASE_URL)
   },
+  getCurrent() {
+    return http.get<DiscountPeriod | null>(`${BASE_URL}/current`)
+  },
   create(request: DiscountPeriodRequest) {
     return http.post<DiscountPeriod>(BASE_URL, request)
   },
