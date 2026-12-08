@@ -7,6 +7,8 @@ import com.thomasgreg.ecommerce.domain.catalog.entities.Category;
 import com.thomasgreg.ecommerce.domain.catalog.interfaces.repositories.CategoryRepository;
 import com.thomasgreg.ecommerce.domain.common.entities.ResponseBase;
 
+import java.util.Locale;
+
 public class CreateCategoryServiceImpl implements CreateCategoryService {
 
     private final CategoryRepository categoryRepository;
@@ -17,7 +19,7 @@ public class CreateCategoryServiceImpl implements CreateCategoryService {
 
     @Override
     public ResponseBase<CategoryResponse> create(CategoryRequest request) {
-        String code = request.code().trim().toUpperCase();
+        String code = request.code().trim().toUpperCase(Locale.ROOT);
 
         if (categoryRepository.existsByCode(code)) {
             return ResponseBase.fail("Ya existe una categoría con el código " + code, 400);

@@ -9,6 +9,7 @@ import com.thomasgreg.ecommerce.domain.catalog.interfaces.repositories.CategoryR
 import com.thomasgreg.ecommerce.domain.catalog.interfaces.repositories.ProductRepository;
 import com.thomasgreg.ecommerce.domain.common.entities.ResponseBase;
 
+import java.util.Locale;
 import java.util.Optional;
 
 public class CreateProductServiceImpl implements CreateProductService {
@@ -23,7 +24,7 @@ public class CreateProductServiceImpl implements CreateProductService {
 
     @Override
     public ResponseBase<ProductResponse> create(ProductRequest request) {
-        String sku = request.sku().trim().toUpperCase();
+        String sku = request.sku().trim().toUpperCase(Locale.ROOT);
 
         if (productRepository.existsBySku(sku)) {
             return ResponseBase.fail("Ya existe un producto con el SKU " + sku, 400);

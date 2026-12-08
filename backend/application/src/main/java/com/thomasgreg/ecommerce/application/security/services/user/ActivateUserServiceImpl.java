@@ -7,7 +7,6 @@ import com.thomasgreg.ecommerce.domain.audit.interfaces.services.AuditService;
 import com.thomasgreg.ecommerce.domain.common.entities.ResponseBase;
 import com.thomasgreg.ecommerce.domain.security.entities.User;
 import com.thomasgreg.ecommerce.domain.security.interfaces.repositories.UserRepository;
-import com.thomasgreg.ecommerce.domain.security.interfaces.services.CurrentUserService;
 
 import java.util.Map;
 import java.util.Optional;
@@ -15,14 +14,11 @@ import java.util.Optional;
 public class ActivateUserServiceImpl implements ActivateUserService {
 
     private final UserRepository userRepository;
-    private final CurrentUserService currentUserService;
     private final AuditService auditService;
 
     public ActivateUserServiceImpl(UserRepository userRepository,
-                                   CurrentUserService currentUserService,
                                    AuditService auditService) {
         this.userRepository = userRepository;
-        this.currentUserService = currentUserService;
         this.auditService = auditService;
     }
 

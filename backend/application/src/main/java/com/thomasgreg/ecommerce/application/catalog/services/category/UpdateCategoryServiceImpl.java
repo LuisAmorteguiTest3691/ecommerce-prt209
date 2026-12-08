@@ -7,6 +7,7 @@ import com.thomasgreg.ecommerce.domain.catalog.entities.Category;
 import com.thomasgreg.ecommerce.domain.catalog.interfaces.repositories.CategoryRepository;
 import com.thomasgreg.ecommerce.domain.common.entities.ResponseBase;
 
+import java.util.Locale;
 import java.util.Optional;
 
 public class UpdateCategoryServiceImpl implements UpdateCategoryService {
@@ -25,7 +26,7 @@ public class UpdateCategoryServiceImpl implements UpdateCategoryService {
         }
 
         Category category = found.get();
-        String code = request.code().trim().toUpperCase();
+        String code = request.code().trim().toUpperCase(Locale.ROOT);
 
         if (!code.equals(category.getCode()) && categoryRepository.existsByCode(code)) {
             return ResponseBase.fail("Ya existe una categoría con el código " + code, 400);

@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -56,7 +57,7 @@ public class UpdateUserServiceImpl implements UpdateUserService {
         }
 
         List<Role> roles = new ArrayList<>();
-        for (String code : request.roles().stream().map(role -> role.trim().toUpperCase()).distinct().toList()) {
+        for (String code : request.roles().stream().map(role -> role.trim().toUpperCase(Locale.ROOT)).distinct().toList()) {
             Optional<Role> role = roleRepository.findByCode(code);
             if (role.isEmpty() || !role.get().isActive()) {
                 return ResponseBase.fail("El rol " + code + " no existe o está inactivo", 400);

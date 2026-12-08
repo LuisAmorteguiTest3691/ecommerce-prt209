@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="ecommerce"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+
+    <description>
+        Reglas de análisis estático del backend: conjunto recomendado quickstart de PMD,
+        sin las convenciones que contradicen Spring Data JPA o la política de cero comentarios.
+    </description>
+
+    <rule ref="rulesets/java/quickstart.xml">
+        <exclude name="MethodNamingConventions"/>
+        <exclude name="TypeParameterNamingConventions"/>
+        <exclude name="UncommentedEmptyConstructor"/>
+    </rule>
+</ruleset>

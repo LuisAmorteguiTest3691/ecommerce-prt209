@@ -27,7 +27,7 @@ public class SystemParameter extends AuditableEntity<Integer> {
         try {
             return Integer.parseInt(paramValue);
         } catch (NumberFormatException e) {
-            throw new BusinessException("El parámetro " + paramKey + " no es un número entero");
+            throw new BusinessException("El parámetro " + paramKey + " no es un número entero", e);
         }
     }
 
@@ -35,7 +35,7 @@ public class SystemParameter extends AuditableEntity<Integer> {
         try {
             return new BigDecimal(paramValue);
         } catch (NumberFormatException e) {
-            throw new BusinessException("El parámetro " + paramKey + " no es un número decimal");
+            throw new BusinessException("El parámetro " + paramKey + " no es un número decimal", e);
         }
     }
 

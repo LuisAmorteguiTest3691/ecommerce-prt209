@@ -9,6 +9,7 @@ import com.thomasgreg.ecommerce.domain.catalog.interfaces.repositories.CategoryR
 import com.thomasgreg.ecommerce.domain.catalog.interfaces.repositories.ProductRepository;
 import com.thomasgreg.ecommerce.domain.common.entities.ResponseBase;
 
+import java.util.Locale;
 import java.util.Optional;
 
 public class UpdateProductServiceImpl implements UpdateProductService {
@@ -29,7 +30,7 @@ public class UpdateProductServiceImpl implements UpdateProductService {
         }
 
         Product product = found.get();
-        String sku = request.sku().trim().toUpperCase();
+        String sku = request.sku().trim().toUpperCase(Locale.ROOT);
 
         if (!sku.equals(product.getSku()) && productRepository.existsBySku(sku)) {
             return ResponseBase.fail("Ya existe un producto con el SKU " + sku, 400);

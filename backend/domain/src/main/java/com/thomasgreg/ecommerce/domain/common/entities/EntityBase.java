@@ -16,8 +16,12 @@ public abstract class EntityBase<ID> {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         EntityBase<?> that = (EntityBase<?>) o;
         return id != null && id.equals(that.id);
     }

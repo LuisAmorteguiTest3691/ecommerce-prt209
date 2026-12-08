@@ -9,6 +9,7 @@ import org.springframework.data.jpa.domain.Specification;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public final class ProductSpecifications {
 
@@ -23,7 +24,7 @@ public final class ProductSpecifications {
             List<Predicate> predicates = new ArrayList<>();
             if (filter.name() != null && !filter.name().isBlank()) {
                 predicates.add(builder.like(builder.lower(root.get(ProductJpaEntity_.name)),
-                        "%" + filter.name().trim().toLowerCase() + "%"));
+                        "%" + filter.name().trim().toLowerCase(Locale.ROOT) + "%"));
             }
             if (filter.sku() != null && !filter.sku().isBlank()) {
                 predicates.add(builder.equal(root.get(ProductJpaEntity_.sku), filter.sku().trim()));

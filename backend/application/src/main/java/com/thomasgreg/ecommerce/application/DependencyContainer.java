@@ -455,9 +455,8 @@ public class DependencyContainer {
 
     @Bean
     public ActivateUserService activateUserService(UserRepository userRepository,
-                                                   CurrentUserService currentUserService,
                                                    AuditService auditService) {
-        return new ActivateUserServiceImpl(userRepository, currentUserService, auditService);
+        return new ActivateUserServiceImpl(userRepository, auditService);
     }
 
     @Bean
