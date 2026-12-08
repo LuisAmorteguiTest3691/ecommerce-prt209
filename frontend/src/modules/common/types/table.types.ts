@@ -1,8 +1,9 @@
-export type TableColumnType = 'text' | 'boolean' | 'select' | 'currency'
+export type TableColumnType = 'text' | 'boolean' | 'select' | 'currency' | 'datetime'
 
 export interface TableColumnOption {
   label: string
   value: string | number | boolean
+  severity?: string
 }
 
 export interface TableColumn {

@@ -57,7 +57,7 @@ const router = createRouter({
         {
           path: 'admin/promociones',
           name: 'promotions',
-          component: ComingSoonView,
+          component: () => import('@/modules/promotions/views/PromotionsView.vue'),
           meta: { title: 'Promociones', adminOnly: true },
         },
         {

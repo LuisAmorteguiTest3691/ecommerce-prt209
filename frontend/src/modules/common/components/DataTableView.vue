@@ -20,7 +20,7 @@ import type {
   TableFilterValues,
   TableLazyEvent,
 } from '../types/table.types'
-import { formatCurrency } from '../utils/format'
+import { formatCurrency, formatDateTime } from '../utils/format'
 
 const SEARCH_DELAY_MS = 400
 
@@ -165,8 +165,8 @@ function booleanOptions(column: TableColumn): TableColumnOption[] {
   ]
 }
 
-function optionLabel(column: TableColumn, value: unknown): string {
-  return column.options?.find((option) => option.value === value)?.label ?? ''
+function findOption(column: TableColumn, value: unknown): TableColumnOption | undefined {
+  return column.options?.find((option) => option.value === value)
 }
 
 function cellValue(row: unknown, field: string): unknown {
@@ -248,11 +248,21 @@ defineExpose({ reload: emitLazyLoad })
         />
       </template>
       <template v-else-if="column.type === 'select'" #body="{ data }">
-        {{ optionLabel(column, cellValue(data, column.field)) }}
+        <Tag
+          v-if="findOption(column, cellValue(data, column.field))?.severity"
+          :value="findOption(column, cellValue(data, column.field))?.label"
+          :severity="findOption(column, cellValue(data, column.field))?.severity"
+        />
+        <template v-else>{{ findOption(column, cellValue(data, column.field))?.label }}</template>
       </template>
       <template v-else-if="column.type === 'currency'" #body="{ data }">
         <span class="block text-right tabular-nums">
           {{ formatCurrency(cellValue(data, column.field) as number) }}
+        </span>
+      </template>
+      <template v-else-if="column.type === 'datetime'" #body="{ data }">
+        <span class="whitespace-nowrap">
+          {{ formatDateTime(cellValue(data, column.field) as string) }}
         </span>
       </template>
 
