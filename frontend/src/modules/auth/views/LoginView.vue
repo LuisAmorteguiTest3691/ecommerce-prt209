@@ -119,12 +119,12 @@ async function submit() {
           <h1 class="text-center text-3xl font-bold text-primary-800">Bienvenido</h1>
           <p class="mt-1 mb-8 text-center text-surface-500">Ingresa con tu cuenta para continuar</p>
 
-          <form class="flex flex-col gap-8 pt-3" @submit.prevent="submit">
-            <FloatLabel>
+          <form class="flex flex-col gap-6" @submit.prevent="submit">
+            <FloatLabel variant="on">
               <InputText id="email" v-model="form.email" type="email" autocomplete="email" fluid />
               <label for="email">Correo</label>
             </FloatLabel>
-            <FloatLabel>
+            <FloatLabel variant="on">
               <Password
                 input-id="password"
                 v-model="form.password"
@@ -140,7 +140,7 @@ async function submit() {
               label="Ingresar"
               icon="pi pi-sign-in"
               :loading="loading"
-              class="mt-2"
+              class="login-button mt-2"
               fluid
             />
           </form>
@@ -328,6 +328,58 @@ async function submit() {
   opacity: 0;
 }
 
+.login-button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  transition:
+    box-shadow 0.3s ease,
+    filter 0.3s ease;
+}
+
+.login-button::after {
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 45%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.15) 30%,
+    rgb(255 255 255 / 0.75) 50%,
+    rgb(255 255 255 / 0.15) 70%,
+    transparent
+  );
+  content: '';
+  pointer-events: none;
+  rotate: 20deg;
+}
+
+.login-button:not(:disabled):hover {
+  box-shadow:
+    0 0 0 3px rgb(140 198 63 / 0.35),
+    0 10px 25px -8px rgb(0 105 53 / 0.8);
+  filter: brightness(1.08);
+}
+
+.login-button:not(:disabled):hover::after {
+  animation: button-flash 0.75s ease-out;
+}
+
+.login-button:not(:disabled):active {
+  translate: 0 1px;
+}
+
+@keyframes button-flash {
+  from {
+    left: -75%;
+  }
+  to {
+    left: 130%;
+  }
+}
+
 @keyframes gradient-shift {
   0% {
     background-position: 0% 50%;
@@ -378,7 +430,8 @@ async function submit() {
   .login-page,
   .login-glow,
   .line,
-  .login-logo {
+  .login-logo,
+  .login-button:not(:disabled):hover::after {
     animation: none;
   }
 
