@@ -1,231 +1,240 @@
 <script setup lang="ts">
 import Button from 'primevue/button'
-import Column from 'primevue/column'
-import DataTable from 'primevue/datatable'
-import Drawer from 'primevue/drawer'
-import Tag from 'primevue/tag'
+import Dialog from 'primevue/dialog'
+import FloatLabel from 'primevue/floatlabel'
+import InputNumber from 'primevue/inputnumber'
+import Message from 'primevue/message'
+import Textarea from 'primevue/textarea'
 import { useToast } from 'primevue/usetoast'
-import { ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
+import Button from 'primevue/button'
 
 import type { Product } from '@/modules/catalog/types/product.types'
 import type { ApiError } from '@/modules/common/http/types'
-import { formatDateTime } from '@/modules/common/utils/format'
 
 import { inventoryApi } from '../api/inventoryApi'
-import {
-  MovementType,
-  type Inventory,
-  type InventoryMovement,
-  type InventoryOperation,
-  type MovementTypeId,
-} from '../types/inventory.types'
+import type { Inventory, InventoryOperation } from '../types/inventory.types'
 
-import InventoryOperationDialog from './InventoryOperationDialog.vue'
+const OPERATIONS: Record<
+  InventoryOperation,
+  { title: string; quantityLabel: string; icon: string; minimum: number; reasonRequired: boolean }
+> = {
+  entry: {
+    title: 'Registrar entrada',
+    quantityLabel: 'Cantidad que ingresa',
+    icon: 'pi pi-plus-circle',
+    minimum: 1,
+    reasonRequired: false,
+  },
+  exit: {
+    title: 'Registrar salida',
+    quantityLabel: 'Cantidad que sale',
+    icon: 'pi pi-minus-circle',
+    minimum: 1,
+    reasonRequired: false,
+  },
+  adjust: {
+    title: 'Ajustar inventario',
+    quantityLabel: 'Nueva cantidad en stock',
+    icon: 'pi pi-sliders-h',
+    minimum: 0,
+    reasonRequired: true,
+  },
+  minStock: {
+    title: 'Cambiar stock mínimo',
+    quantityLabel: 'Stock mínimo',
+    icon: 'pi pi-flag',
+    minimum: 0,
+    reasonRequired: false,
+  },
+}
 
 const props = defineProps<{
   product: Product | null
+  inventory: Inventory | null
+  operation: InventoryOperation
 }>()
 
 const emit = defineEmits<{
-  changed: []
+  saved: []
 }>()
 
 const visible = defineModel<boolean>('visible', { required: true })
 
 const toast = useToast()
 
-const inventory = ref<Inventory | null>(null)
-const movements = ref<InventoryMovement[]>([])
-const loading = ref(false)
-const operationVisible = ref(false)
-const operation = ref<InventoryOperation>('entry')
+const form = reactive({ quantity: null as number | null, reason: '' })
+const errors = reactive({ quantity: '', reason: '' })
+const saving = ref(false)
 
-const MOVEMENT_LABELS: Record<MovementTypeId, { label: string; severity: string; sign: string }> = {
-  [MovementType.Entry]: { label: 'Entrada', severity: 'success', sign: '+' },
-  [MovementType.Exit]: { label: 'Salida', severity: 'danger', sign: '−' },
-  [MovementType.Adjustment]: { label: 'Ajuste', severity: 'info', sign: '±' },
-}
+const config = computed(() => OPERATIONS[props.operation])
+const currentQuantity = computed(() => props.inventory?.quantity ?? 0)
+const showReason = computed(() => props.operation !== 'minStock')
 
-async function loadInventory() {
-  if (!props.product) {
+const resultingQuantity = computed(() => {
+  if (form.quantity === null || props.operation === 'minStock') {
+    return null
+  }
+  if (props.operation === 'entry') {
+    return currentQuantity.value + form.quantity
+  }
+  if (props.operation === 'exit') {
+    return currentQuantity.value - form.quantity
+  }
+  return form.quantity
+})
+
+watch(visible, (opened) => {
+  if (!opened) {
     return
   }
-  loading.value = true
+  form.quantity = props.operation === 'minStock' ? (props.inventory?.minStock ?? 0) : null
+  form.reason = ''
+  errors.quantity = ''
+  errors.reason = ''
+})
+
+function validate(): boolean {
+  errors.quantity = ''
+  errors.reason = ''
+  if (form.quantity === null || form.quantity < config.value.minimum) {
+    errors.quantity =
+      config.value.minimum > 0
+        ? 'La cantidad debe ser mayor a cero.'
+        : 'La cantidad es obligatoria.'
+  } else if (props.operation === 'exit' && form.quantity > currentQuantity.value) {
+    errors.quantity = `Solo hay ${currentQuantity.value} unidades disponibles.`
+  } else if (props.operation === 'adjust' && form.quantity === currentQuantity.value) {
+    errors.quantity = `El stock ya es ${currentQuantity.value}.`
+  }
+  if (config.value.reasonRequired && !form.reason.trim()) {
+    errors.reason = 'El motivo es obligatorio para un ajuste.'
+  }
+  return !errors.quantity && !errors.reason
+}
+
+function execute(productId: number, quantity: number) {
+  const reason = form.reason.trim() || null
+  switch (props.operation) {
+    case 'entry':
+      return inventoryApi.registerEntry({ productId, quantity, reason })
+    case 'exit':
+      return inventoryApi.registerExit({ productId, quantity, reason })
+    case 'adjust':
+      return inventoryApi.adjust({ productId, newQuantity: quantity, reason: reason ?? '' })
+    case 'minStock':
+      return inventoryApi.updateMinStock(productId, { minStock: quantity })
+  }
+}
+
+async function save() {
+  if (!props.product || !validate()) {
+    return
+  }
+  saving.value = true
   try {
-    const [inventoryResult, movementsResult] = await Promise.all([
-      inventoryApi.getByProduct(props.product.id),
-      inventoryApi.getMovements(props.product.id),
-    ])
-    inventory.value = inventoryResult.response
-    movements.value = movementsResult.response
+    const result = await execute(props.product.id, form.quantity as number)
+    toast.add({
+      severity: 'success',
+      summary: config.value.title,
+      detail: result.message,
+      life: 3000,
+    })
+    visible.value = false
+    emit('saved')
   } catch (error) {
     toast.add({
       severity: 'error',
-      summary: 'Inventario',
+      summary: config.value.title,
       detail: (error as ApiError).message,
       life: 5000,
     })
   } finally {
-    loading.value = false
+    saving.value = false
   }
 }
-
-function openOperation(selected: InventoryOperation) {
-  operation.value = selected
-  operationVisible.value = true
-}
-
-async function onOperationSaved() {
-  await loadInventory()
-  emit('changed')
-}
-
-watch(visible, (opened) => {
-  if (opened) {
-    inventory.value = null
-    movements.value = []
-    void loadInventory()
-  }
-})
 </script>
 
 <template>
-  <Drawer
+  <Dialog
     v-model:visible="visible"
-    position="right"
-    :header="product?.name ?? 'Inventario'"
-    class="w-full! md:w-[38rem]!"
+    :header="config.title"
+    modal
+    :draggable="false"
+    class="w-full max-w-md"
   >
-    <p class="mb-5 text-sm text-surface-500">SKU {{ product?.sku }}</p>
+    <form class="flex flex-col gap-6 pt-1" @submit.prevent="save">
+      <div class="flex items-center gap-3 rounded-xl bg-surface-50 px-4 py-3">
+        <i :class="config.icon" class="text-xl text-primary-700" />
+        <div class="min-w-0">
+          <p class="truncate font-semibold text-surface-700">{{ product?.name }}</p>
+          <p class="text-sm text-surface-500">
+            Stock actual: <strong>{{ currentQuantity }}</strong>
+            <template v-if="resultingQuantity !== null">
+              → quedará en <strong>{{ resultingQuantity }}</strong>
+            </template>
+          </p>
+        </div>
+      </div>
 
-    <div class="mb-6 grid grid-cols-3 gap-3">
-      <div class="stat-card">
-        <span class="stat-label">Stock actual</span>
-        <span class="stat-value">{{ inventory?.quantity ?? '—' }}</span>
+      <div class="flex flex-col gap-1">
+        <FloatLabel variant="on">
+          <InputNumber
+            input-id="operation-quantity"
+            v-model="form.quantity"
+            :min="0"
+            :use-grouping="false"
+            :invalid="!!errors.quantity"
+            show-buttons
+            fluid
+          />
+          <label for="operation-quantity">{{ config.quantityLabel }}</label>
+        </FloatLabel>
+        <Message v-if="errors.quantity" severity="error" size="small" variant="simple">
+          {{ errors.quantity }}
+        </Message>
       </div>
-      <div class="stat-card">
-        <span class="stat-label">Stock mínimo</span>
-        <span class="stat-value">{{ inventory?.minStock ?? '—' }}</span>
+
+      <div v-if="showReason" class="flex flex-col gap-1">
+        <FloatLabel variant="on">
+          <Textarea
+            id="operation-reason"
+            v-model="form.reason"
+            maxlength="250"
+            rows="2"
+            auto-resize
+            :invalid="!!errors.reason"
+            fluid
+          />
+          <label for="operation-reason">
+            {{ config.reasonRequired ? 'Motivo' : 'Motivo (opcional)' }}
+          </label>
+        </FloatLabel>
+        <div class="flex items-start justify-between gap-2">
+          <Message v-if="errors.reason" severity="error" size="small" variant="simple">
+            {{ errors.reason }}
+          </Message>
+          <small class="ml-auto text-surface-400">{{ form.reason.length }}/250</small>
+        </div>
       </div>
-      <div class="stat-card">
-        <span class="stat-label">Estado</span>
-        <Tag
-          v-if="inventory"
-          :value="inventory.lowStock ? 'Stock bajo' : 'Normal'"
-          :severity="inventory.lowStock ? 'warn' : 'success'"
-          class="mt-1 self-start"
+
+      <div class="flex justify-end gap-2">
+        <Button
+          type="button"
+          label="Cancelar"
+          severity="secondary"
+          text
+          :disabled="saving"
+          @click="visible = false"
+        />
+        <Button
+          type="submit"
+          label="Guardar"
+          icon="pi pi-check"
+          class="btn-flash"
+          :loading="saving"
         />
       </div>
-    </div>
-
-    <div class="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-      <Button
-        label="Entrada"
-        icon="pi pi-plus-circle"
-        severity="success"
-        size="small"
-        outlined
-        :disabled="!inventory"
-        @click="openOperation('entry')"
-      />
-      <Button
-        label="Salida"
-        icon="pi pi-minus-circle"
-        severity="danger"
-        size="small"
-        outlined
-        :disabled="!inventory || inventory.quantity === 0"
-        @click="openOperation('exit')"
-      />
-      <Button
-        label="Ajuste"
-        icon="pi pi-sliders-h"
-        severity="info"
-        size="small"
-        outlined
-        :disabled="!inventory"
-        @click="openOperation('adjust')"
-      />
-      <Button
-        label="Mínimo"
-        icon="pi pi-flag"
-        severity="secondary"
-        size="small"
-        outlined
-        :disabled="!inventory"
-        @click="openOperation('minStock')"
-      />
-    </div>
-
-    <h3 class="mb-3 text-base font-semibold text-surface-700">Movimientos</h3>
-    <DataTable
-      :value="movements"
-      :loading="loading"
-      data-key="id"
-      size="small"
-      striped-rows
-      paginator
-      :rows="8"
-      scrollable
-    >
-      <template #empty>Este producto no tiene movimientos.</template>
-      <Column header="Fecha" class="whitespace-nowrap">
-        <template #body="{ data }">{{ formatDateTime(data.occurredAt) }}</template>
-      </Column>
-      <Column header="Tipo">
-        <template #body="{ data }">
-          <Tag
-            :value="MOVEMENT_LABELS[data.movementTypeId as MovementTypeId].label"
-            :severity="MOVEMENT_LABELS[data.movementTypeId as MovementTypeId].severity"
-          />
-        </template>
-      </Column>
-      <Column header="Cantidad" class="text-right tabular-nums">
-        <template #body="{ data }">
-          {{ MOVEMENT_LABELS[data.movementTypeId as MovementTypeId].sign }}{{ data.quantity }}
-        </template>
-      </Column>
-      <Column header="Motivo">
-        <template #body="{ data }">
-          {{ data.reason ?? (data.orderId ? `Pedido #${data.orderId}` : '') }}
-        </template>
-      </Column>
-      <Column field="createdBy" header="Usuario" />
-    </DataTable>
-
-    <InventoryOperationDialog
-      v-model:visible="operationVisible"
-      :product="product"
-      :inventory="inventory"
-      :operation="operation"
-      @saved="onOperationSaved"
-    />
-  </Drawer>
+    </form>
+  </Dialog>
 </template>
-
-<style scoped>
-.stat-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--p-surface-200);
-  border-left: 3px solid #8cc63f;
-  border-radius: 0.75rem;
-  background: var(--p-surface-50);
-}
-
-.stat-label {
-  color: var(--p-surface-500);
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.stat-value {
-  color: var(--p-primary-800);
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1.1;
-}
-</style>
