@@ -464,7 +464,9 @@ async function logout() {
 }
 
 .page-tabs :deep(.p-tab) {
-  gap: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 0.95rem;
   font-weight: 600;
 }

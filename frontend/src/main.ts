@@ -59,6 +59,18 @@ app.use(PrimeVue, {
     ],
     emptyMessage: 'No hay opciones disponibles',
     emptyFilterMessage: 'No se encontraron resultados',
+    startsWith: 'Comienza con',
+    contains: 'Contiene',
+    notContains: 'No contiene',
+    endsWith: 'Termina con',
+    equals: 'Igual a',
+    notEquals: 'Diferente de',
+    noFilter: 'Sin filtro',
+    matchAll: 'Cumplir todas',
+    matchAny: 'Cumplir alguna',
+    addRule: 'Agregar condición',
+    removeRule: 'Quitar condición',
+    apply: 'Aplicar',
   },
 })
 app.use(ToastService)

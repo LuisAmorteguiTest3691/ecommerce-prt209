@@ -39,7 +39,7 @@ const router = createRouter({
         {
           path: 'admin/categorias',
           name: 'categories',
-          component: ComingSoonView,
+          component: () => import('@/modules/catalog/views/CategoriesView.vue'),
           meta: { title: 'Categorías', adminOnly: true },
         },
         {
