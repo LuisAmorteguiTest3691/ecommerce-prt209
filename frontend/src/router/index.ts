@@ -15,6 +15,12 @@ const router = createRouter({
       meta: { public: true },
     },
     {
+      path: '/registro',
+      name: 'register',
+      component: () => import('@/modules/auth/views/RegisterView.vue'),
+      meta: { title: 'Crear cuenta', public: true },
+    },
+    {
       path: '/',
       component: AppLayout,
       children: [
@@ -63,7 +69,7 @@ const router = createRouter({
         {
           path: 'admin/pedidos',
           name: 'orders',
-          component: ComingSoonView,
+          component: () => import('@/modules/orders/views/OrdersView.vue'),
           meta: { title: 'Pedidos', adminOnly: true },
         },
         {
@@ -98,7 +104,7 @@ router.beforeEach((to) => {
   if (!to.meta.public && !authStore.isAuthenticated) {
     return { name: 'login' }
   }
-  if (to.name === 'login' && authStore.isAuthenticated) {
+  if ((to.name === 'login' || to.name === 'register') && authStore.isAuthenticated) {
     return { name: 'home' }
   }
   if (to.meta.adminOnly && !authStore.isAdmin) {

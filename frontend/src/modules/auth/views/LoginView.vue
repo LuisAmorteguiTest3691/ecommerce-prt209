@@ -5,7 +5,7 @@ import InputText from 'primevue/inputtext'
 import Password from 'primevue/password'
 import { useToast } from 'primevue/usetoast'
 import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 
 import logo from '@/assets/images/thomas-greg-logo.png'
 import type { ApiError } from '@/modules/common/http/types'
@@ -144,6 +144,15 @@ async function submit() {
               fluid
             />
           </form>
+          <p class="mt-6 text-center text-sm text-surface-500">
+            ¿No tienes cuenta?
+            <RouterLink
+              :to="{ name: 'register' }"
+              class="font-semibold text-primary-700 hover:underline"
+            >
+              Crear cuenta
+            </RouterLink>
+          </p>
         </section>
         <p class="mt-6 text-center text-xs font-medium tracking-wider text-white/80 uppercase">
           E-commerce · Prueba técnica PRT-209

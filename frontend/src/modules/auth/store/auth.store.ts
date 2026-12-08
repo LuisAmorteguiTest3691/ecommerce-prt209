@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { tokenStorage } from '@/modules/common/http/tokenStorage'
 
 import { authApi } from '../api/authApi'
-import type { LoginRequest, LoginResponse } from '../types/auth.types'
+import type { LoginRequest, LoginResponse, SignUpRequest } from '../types/auth.types'
 
 const USER_KEY = 'ecommerce.user'
 
@@ -29,11 +29,16 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = result.response
   }
 
+  async function register(request: SignUpRequest) {
+    await authApi.signUp(request)
+    await login({ email: request.email, password: request.password })
+  }
+
   function logout() {
     tokenStorage.clear()
     localStorage.removeItem(USER_KEY)
     user.value = null
   }
 
-  return { user, isAuthenticated, isAdmin, login, logout }
+  return { user, isAuthenticated, isAdmin, login, register, logout }
 })

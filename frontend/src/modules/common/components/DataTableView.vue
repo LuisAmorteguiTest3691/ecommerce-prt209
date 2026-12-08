@@ -34,6 +34,7 @@ const props = withDefaults(
     searchPlaceholder?: string
     lazy?: boolean
     totalRecords?: number
+    searchable?: boolean
   }>(),
   {
     dataKey: 'id',
@@ -42,6 +43,7 @@ const props = withDefaults(
     searchPlaceholder: 'Buscar...',
     lazy: false,
     totalRecords: 0,
+    searchable: true,
   },
 )
 
@@ -191,7 +193,7 @@ defineExpose({ reload: emitLazyLoad })
         :disabled="!hasActiveFilters"
         @click="clearFilters"
       />
-      <IconField>
+      <IconField v-if="searchable">
         <InputIcon class="pi pi-search" />
         <InputText v-model="globalSearch" :placeholder="searchPlaceholder" size="small" />
       </IconField>

@@ -10,3 +10,10 @@ export interface LoginResponse {
   userId: number
   roles: string[]
 }
+
+export interface SignUpRequest {
+  userName: string
+  email: string
+  password: string
+  passwordConfirm: string
+}
