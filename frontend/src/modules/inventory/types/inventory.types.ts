@@ -39,3 +39,5 @@ export interface InventoryAdjustmentRequest {
 export interface MinStockRequest {
   minStock: number
 }
+
+export type InventoryOperation = 'entry' | 'exit' | 'adjust' | 'minStock'

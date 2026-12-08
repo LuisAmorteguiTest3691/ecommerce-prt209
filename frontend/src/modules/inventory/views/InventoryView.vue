@@ -170,6 +170,10 @@ onMounted(async () => {
       </DataTableView>
     </div>
 
-    <InventoryDrawer v-model:visible="drawerVisible" :product="selectedProduct" />
+    <InventoryDrawer
+      v-model:visible="drawerVisible"
+      :product="selectedProduct"
+      @changed="loadLowStock"
+    />
   </section>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import Drawer from 'primevue/drawer'
@@ -15,11 +16,18 @@ import {
   MovementType,
   type Inventory,
   type InventoryMovement,
+  type InventoryOperation,
   type MovementTypeId,
 } from '../types/inventory.types'
 
+import InventoryOperationDialog from './InventoryOperationDialog.vue'
+
 const props = defineProps<{
   product: Product | null
+}>()
+
+const emit = defineEmits<{
+  changed: []
 }>()
 
 const visible = defineModel<boolean>('visible', { required: true })
@@ -29,6 +37,8 @@ const toast = useToast()
 const inventory = ref<Inventory | null>(null)
 const movements = ref<InventoryMovement[]>([])
 const loading = ref(false)
+const operationVisible = ref(false)
+const operation = ref<InventoryOperation>('entry')
 
 const MOVEMENT_LABELS: Record<MovementTypeId, { label: string; severity: string; sign: string }> = {
   [MovementType.Entry]: { label: 'Entrada', severity: 'success', sign: '+' },
@@ -58,6 +68,16 @@ async function loadInventory() {
   } finally {
     loading.value = false
   }
+}
+
+function openOperation(selected: InventoryOperation) {
+  operation.value = selected
+  operationVisible.value = true
+}
+
+async function onOperationSaved() {
+  await loadInventory()
+  emit('changed')
 }
 
 watch(visible, (opened) => {
@@ -98,6 +118,45 @@ watch(visible, (opened) => {
       </div>
     </div>
 
+    <div class="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <Button
+        label="Entrada"
+        icon="pi pi-plus-circle"
+        severity="success"
+        size="small"
+        outlined
+        :disabled="!inventory"
+        @click="openOperation('entry')"
+      />
+      <Button
+        label="Salida"
+        icon="pi pi-minus-circle"
+        severity="danger"
+        size="small"
+        outlined
+        :disabled="!inventory || inventory.quantity === 0"
+        @click="openOperation('exit')"
+      />
+      <Button
+        label="Ajuste"
+        icon="pi pi-sliders-h"
+        severity="info"
+        size="small"
+        outlined
+        :disabled="!inventory"
+        @click="openOperation('adjust')"
+      />
+      <Button
+        label="Mínimo"
+        icon="pi pi-flag"
+        severity="secondary"
+        size="small"
+        outlined
+        :disabled="!inventory"
+        @click="openOperation('minStock')"
+      />
+    </div>
+
     <h3 class="mb-3 text-base font-semibold text-surface-700">Movimientos</h3>
     <DataTable
       :value="movements"
@@ -133,6 +192,14 @@ watch(visible, (opened) => {
       </Column>
       <Column field="createdBy" header="Usuario" />
     </DataTable>
+
+    <InventoryOperationDialog
+      v-model:visible="operationVisible"
+      :product="product"
+      :inventory="inventory"
+      :operation="operation"
+      @saved="onOperationSaved"
+    />
   </Drawer>
 </template>
 
