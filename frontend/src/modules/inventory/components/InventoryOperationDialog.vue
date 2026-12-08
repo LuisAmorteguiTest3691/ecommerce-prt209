@@ -16,12 +16,20 @@ import type { Inventory, InventoryOperation } from '../types/inventory.types'
 
 const OPERATIONS: Record<
   InventoryOperation,
-  { title: string; quantityLabel: string; icon: string; minimum: number; reasonRequired: boolean }
+  {
+    title: string
+    quantityLabel: string
+    icon: string
+    tone: string
+    minimum: number
+    reasonRequired: boolean
+  }
 > = {
   entry: {
     title: 'Registrar entrada',
     quantityLabel: 'Cantidad que ingresa',
     icon: 'pi pi-plus-circle',
+    tone: 'tone-entry',
     minimum: 1,
     reasonRequired: false,
   },
@@ -29,6 +37,7 @@ const OPERATIONS: Record<
     title: 'Registrar salida',
     quantityLabel: 'Cantidad que sale',
     icon: 'pi pi-minus-circle',
+    tone: 'tone-exit',
     minimum: 1,
     reasonRequired: false,
   },
@@ -36,6 +45,7 @@ const OPERATIONS: Record<
     title: 'Ajustar inventario',
     quantityLabel: 'Nueva cantidad en stock',
     icon: 'pi pi-sliders-h',
+    tone: 'tone-adjust',
     minimum: 0,
     reasonRequired: true,
   },
@@ -43,6 +53,7 @@ const OPERATIONS: Record<
     title: 'Cambiar stock mínimo',
     quantityLabel: 'Stock mínimo',
     icon: 'pi pi-flag',
+    tone: 'tone-min',
     minimum: 0,
     reasonRequired: false,
   },
@@ -68,10 +79,14 @@ const saving = ref(false)
 
 const config = computed(() => OPERATIONS[props.operation])
 const currentQuantity = computed(() => props.inventory?.quantity ?? 0)
+const previewLabel = computed(() => (props.operation === 'minStock' ? 'Mínimo' : 'Stock'))
+const previewBase = computed(() =>
+  props.operation === 'minStock' ? (props.inventory?.minStock ?? 0) : currentQuantity.value,
+)
 const showReason = computed(() => props.operation !== 'minStock')
 
 const resultingQuantity = computed(() => {
-  if (form.quantity === null || props.operation === 'minStock') {
+  if (form.quantity === null) {
     return null
   }
   if (props.operation === 'entry') {
@@ -157,26 +172,42 @@ async function save() {
 <template>
   <Dialog
     v-model:visible="visible"
-    :header="config.title"
     modal
     :draggable="false"
-    class="w-full max-w-md"
+    :style="{ width: '27rem' }"
+    :breakpoints="{ '575px': '92vw' }"
+    :pt="{
+      header: { style: 'padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--p-surface-200)' },
+      content: { style: 'padding: 1.5rem' },
+      footer: { style: 'padding: 1rem 1.5rem; border-top: 1px solid var(--p-surface-200)' },
+    }"
   >
-    <form class="flex flex-col gap-6 pt-1" @submit.prevent="save">
-      <div class="flex items-center gap-3 rounded-xl bg-surface-50 px-4 py-3">
-        <i :class="config.icon" class="text-xl text-primary-700" />
-        <div class="min-w-0">
-          <p class="truncate font-semibold text-surface-700">{{ product?.name }}</p>
-          <p class="text-sm text-surface-500">
-            Stock actual: <strong>{{ currentQuantity }}</strong>
-            <template v-if="resultingQuantity !== null">
-              → quedará en <strong>{{ resultingQuantity }}</strong>
-            </template>
-          </p>
+    <template #header>
+      <div class="dialog-heading">
+        <span class="operation-badge" :class="config.tone">
+          <i :class="config.icon" />
+        </span>
+        <div class="dialog-heading-text">
+          <p class="dialog-title">{{ config.title }}</p>
+          <p class="dialog-subtitle">{{ product?.name }}</p>
+        </div>
+      </div>
+    </template>
+
+    <form id="inventory-operation-form" class="operation-form" @submit.prevent="save">
+      <div class="preview" :class="config.tone">
+        <div class="preview-item">
+          <span class="preview-label">{{ previewLabel }} actual</span>
+          <span class="preview-value">{{ previewBase }}</span>
+        </div>
+        <i class="pi pi-arrow-right preview-arrow" />
+        <div class="preview-item">
+          <span class="preview-label">Quedará en</span>
+          <span class="preview-value is-result">{{ resultingQuantity ?? '—' }}</span>
         </div>
       </div>
 
-      <div class="flex flex-col gap-1">
+      <div class="field">
         <FloatLabel variant="on">
           <InputNumber
             input-id="operation-quantity"
@@ -185,6 +216,9 @@ async function save() {
             :use-grouping="false"
             :invalid="!!errors.quantity"
             show-buttons
+            button-layout="horizontal"
+            increment-button-icon="pi pi-plus"
+            decrement-button-icon="pi pi-minus"
             fluid
           />
           <label for="operation-quantity">{{ config.quantityLabel }}</label>
@@ -194,13 +228,13 @@ async function save() {
         </Message>
       </div>
 
-      <div v-if="showReason" class="flex flex-col gap-1">
+      <div v-if="showReason" class="field">
         <FloatLabel variant="on">
           <Textarea
             id="operation-reason"
             v-model="form.reason"
             maxlength="250"
-            rows="2"
+            rows="3"
             auto-resize
             :invalid="!!errors.reason"
             fluid
@@ -209,31 +243,160 @@ async function save() {
             {{ config.reasonRequired ? 'Motivo' : 'Motivo (opcional)' }}
           </label>
         </FloatLabel>
-        <div class="flex items-start justify-between gap-2">
+        <div class="field-hint">
           <Message v-if="errors.reason" severity="error" size="small" variant="simple">
             {{ errors.reason }}
           </Message>
-          <small class="ml-auto text-surface-400">{{ form.reason.length }}/250</small>
+          <small class="field-counter">{{ form.reason.length }}/250</small>
         </div>
       </div>
-
-      <div class="flex justify-end gap-2">
-        <Button
-          type="button"
-          label="Cancelar"
-          severity="secondary"
-          text
-          :disabled="saving"
-          @click="visible = false"
-        />
-        <Button
-          type="submit"
-          label="Guardar"
-          icon="pi pi-check"
-          class="btn-flash"
-          :loading="saving"
-        />
-      </div>
     </form>
+
+    <template #footer>
+      <Button
+        type="button"
+        label="Cancelar"
+        severity="secondary"
+        outlined
+        :disabled="saving"
+        @click="visible = false"
+      />
+      <Button
+        type="submit"
+        form="inventory-operation-form"
+        label="Guardar"
+        icon="pi pi-check"
+        class="btn-flash"
+        :loading="saving"
+      />
+    </template>
   </Dialog>
 </template>
+
+<style scoped>
+.tone-entry {
+  --tone: #16a34a;
+  --tone-soft: #dcfce7;
+}
+
+.tone-exit {
+  --tone: #dc2626;
+  --tone-soft: #fee2e2;
+}
+
+.tone-adjust {
+  --tone: #0284c7;
+  --tone-soft: #e0f2fe;
+}
+
+.tone-min {
+  --tone: #006935;
+  --tone-soft: #e8f4ed;
+}
+
+.dialog-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.dialog-heading-text {
+  min-width: 0;
+}
+
+.dialog-title {
+  color: var(--p-surface-800);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.dialog-subtitle {
+  overflow: hidden;
+  color: var(--p-surface-500);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.operation-badge {
+  display: flex;
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background: var(--tone-soft);
+  color: var(--tone);
+  font-size: 1.15rem;
+}
+
+.operation-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.preview {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--p-surface-200);
+  border-left: 3px solid var(--tone);
+  border-radius: 0.75rem;
+  background: var(--p-surface-50);
+}
+
+.preview-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.preview-label {
+  color: var(--p-surface-500);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.preview-value {
+  color: var(--p-surface-700);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.preview-value.is-result {
+  color: var(--tone);
+}
+
+.preview-arrow {
+  color: var(--p-surface-400);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field-hint {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.field-counter {
+  margin-left: auto;
+  color: var(--p-surface-400);
+  font-size: 0.75rem;
+}
+</style>
