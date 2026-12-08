@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Button from 'primevue/button'
+import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import { computed, onMounted, ref } from 'vue'
 
@@ -8,6 +10,7 @@ import type { TableColumn } from '@/modules/common/types/table.types'
 import { formatDateTime } from '@/modules/common/utils/format'
 
 import { discountPeriodApi } from '../api/discountPeriodApi'
+import DiscountPeriodFormDialog from '../components/DiscountPeriodFormDialog.vue'
 import {
   periodStatus,
   type DiscountPeriod,
@@ -19,9 +22,12 @@ interface PeriodRow extends DiscountPeriod {
 }
 
 const toast = useToast()
+const confirm = useConfirm()
 
 const periods = ref<DiscountPeriod[]>([])
 const loading = ref(false)
+const dialogVisible = ref(false)
+const selectedPeriod = ref<DiscountPeriod | null>(null)
 
 const columns: TableColumn[] = [
   { field: 'name', header: 'Nombre', sortable: true, filterable: true },
@@ -54,14 +60,57 @@ async function loadPeriods() {
     const result = await discountPeriodApi.getAll()
     periods.value = result.response
   } catch (error) {
-    toast.add({
-      severity: 'error',
-      summary: 'Promociones',
-      detail: (error as ApiError).message,
-      life: 5000,
-    })
+    showError(error)
   } finally {
     loading.value = false
+  }
+}
+
+function showError(error: unknown) {
+  toast.add({
+    severity: 'error',
+    summary: 'Promociones',
+    detail: (error as ApiError).message,
+    life: 5000,
+  })
+}
+
+function openCreate() {
+  selectedPeriod.value = null
+  dialogVisible.value = true
+}
+
+function openEdit(period: DiscountPeriod) {
+  selectedPeriod.value = period
+  dialogVisible.value = true
+}
+
+function confirmToggle(period: DiscountPeriod) {
+  const deactivating = period.active
+  confirm.require({
+    header: deactivating ? 'Desactivar periodo' : 'Activar periodo',
+    message: deactivating
+      ? `¿Seguro que deseas desactivar "${period.name}"? Los pedidos dejarán de recibir sus descuentos.`
+      : `¿Deseas activar nuevamente "${period.name}"?`,
+    icon: deactivating ? 'pi pi-exclamation-triangle' : 'pi pi-check-circle',
+    acceptProps: {
+      label: deactivating ? 'Sí, desactivar' : 'Sí, activar',
+      severity: deactivating ? 'danger' : 'success',
+    },
+    rejectProps: { label: 'Cancelar', severity: 'secondary', text: true },
+    accept: () => toggleStatus(period),
+  })
+}
+
+async function toggleStatus(period: DiscountPeriod) {
+  try {
+    const result = period.active
+      ? await discountPeriodApi.deactivate(period.id)
+      : await discountPeriodApi.activate(period.id)
+    toast.add({ severity: 'success', summary: 'Promociones', detail: result.message, life: 3000 })
+    await loadPeriods()
+  } catch (error) {
+    showError(error)
   }
 }
 
@@ -95,12 +144,43 @@ onMounted(loadPeriods)
         search-placeholder="Buscar por nombre"
       >
         <template #toolbar>
-          <p class="text-sm text-surface-500">
-            Los pedidos creados dentro de un periodo vigente reciben los descuentos de temporada
-          </p>
+          <Button
+            label="Nuevo periodo"
+            icon="pi pi-plus"
+            size="small"
+            class="btn-flash"
+            @click="openCreate"
+          />
+        </template>
+        <template #actions="{ row }">
+          <Button
+            icon="pi pi-pencil"
+            text
+            rounded
+            size="small"
+            aria-label="Editar"
+            v-tooltip.top="'Editar'"
+            @click="openEdit(row)"
+          />
+          <Button
+            :icon="row.active ? 'pi pi-ban' : 'pi pi-check-circle'"
+            :severity="row.active ? 'danger' : 'success'"
+            text
+            rounded
+            size="small"
+            :aria-label="row.active ? 'Desactivar' : 'Activar'"
+            v-tooltip.top="row.active ? 'Desactivar' : 'Activar'"
+            @click="confirmToggle(row)"
+          />
         </template>
       </DataTableView>
     </div>
+
+    <DiscountPeriodFormDialog
+      v-model:visible="dialogVisible"
+      :period="selectedPeriod"
+      @saved="loadPeriods"
+    />
   </section>
 </template>
 
