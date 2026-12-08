@@ -51,7 +51,7 @@ const router = createRouter({
         {
           path: 'admin/inventario',
           name: 'inventory',
-          component: ComingSoonView,
+          component: () => import('@/modules/inventory/views/InventoryView.vue'),
           meta: { title: 'Inventario', adminOnly: true },
         },
         {
