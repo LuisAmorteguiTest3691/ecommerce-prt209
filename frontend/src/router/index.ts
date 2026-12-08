@@ -45,7 +45,7 @@ const router = createRouter({
         {
           path: 'admin/productos',
           name: 'products',
-          component: ComingSoonView,
+          component: () => import('@/modules/catalog/views/ProductsView.vue'),
           meta: { title: 'Productos', adminOnly: true },
         },
         {
