@@ -9,6 +9,9 @@ export const productApi = {
   search(params: ProductSearchParams) {
     return http.get<PagedResponse<Product>>(BASE_URL, params)
   },
+  getById(id: number) {
+    return http.get<Product>(`${BASE_URL}/${id}`)
+  },
   create(request: ProductRequest) {
     return http.post<Product>(BASE_URL, request)
   },
