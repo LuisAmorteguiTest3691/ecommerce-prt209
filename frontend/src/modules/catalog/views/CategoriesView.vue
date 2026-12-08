@@ -10,8 +10,10 @@ import type { TableColumn } from '@/modules/common/types/table.types'
 import { categoryApi } from '../api/categoryApi'
 import CategoryFormDialog from '../components/CategoryFormDialog.vue'
 import type { Category } from '../types/category.types'
+import { useConfirm } from 'primevue/useconfirm'
 
 const toast = useToast()
+const confirm = useConfirm()
 
 const categories = ref<Category[]>([])
 const loading = ref(false)
@@ -61,6 +63,40 @@ function openEdit(category: Category) {
   dialogVisible.value = true
 }
 
+function confirmToggle(category: Category) {
+  const deactivating = category.active
+  confirm.require({
+    header: deactivating ? 'Desactivar categoría' : 'Activar categoría',
+    message: deactivating
+      ? `¿Seguro que deseas desactivar la categoría "${category.name}"? Podrás activarla de nuevo cuando quieras.`
+      : `¿Deseas activar nuevamente la categoría "${category.name}"?`,
+    icon: deactivating ? 'pi pi-exclamation-triangle' : 'pi pi-check-circle',
+    acceptProps: {
+      label: deactivating ? 'Sí, desactivar' : 'Sí, activar',
+      severity: deactivating ? 'danger' : 'success',
+    },
+    rejectProps: { label: 'Cancelar', severity: 'secondary', text: true },
+    accept: () => toggleStatus(category),
+  })
+}
+
+async function toggleStatus(category: Category) {
+  try {
+    const result = category.active
+      ? await categoryApi.deactivate(category.id)
+      : await categoryApi.activate(category.id)
+    toast.add({ severity: 'success', summary: 'Categorías', detail: result.message, life: 3000 })
+    await loadCategories()
+  } catch (error) {
+    toast.add({
+      severity: 'error',
+      summary: 'Categorías',
+      detail: (error as ApiError).message,
+      life: 5000,
+    })
+  }
+}
+
 onMounted(loadCategories)
 </script>
 
@@ -91,6 +127,16 @@ onMounted(loadCategories)
           aria-label="Editar"
           v-tooltip.top="'Editar'"
           @click="openEdit(row)"
+        />
+        <Button
+          :icon="row.active ? 'pi pi-ban' : 'pi pi-check-circle'"
+          :severity="row.active ? 'danger' : 'success'"
+          text
+          rounded
+          size="small"
+          :aria-label="row.active ? 'Desactivar' : 'Activar'"
+          v-tooltip.top="row.active ? 'Desactivar' : 'Activar'"
+          @click="confirmToggle(row)"
         />
       </template>
     </DataTableView>
