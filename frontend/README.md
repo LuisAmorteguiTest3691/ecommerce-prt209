@@ -1,54 +1,26 @@
-# frontend
+# Frontend · E-commerce PRT-209
 
-This template should help get you started developing with Vue 3 in Vite.
+Aplicación web en Vue 3 + TypeScript para clientes y administradores del e-commerce. La documentación completa del proyecto está en el [README principal](../README.md).
 
-## Recommended IDE Setup
+## Comandos
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+| Comando | Qué hace |
+|---|---|
+| `pnpm install` | Instala las dependencias |
+| `pnpm dev` | Servidor de desarrollo en http://localhost:5173 con proxy de `/api` hacia http://localhost:8080 |
+| `pnpm build` | Verificación de tipos y compilación de producción en `dist/` |
+| `pnpm test` | Pruebas unitarias con Vitest |
+| `pnpm test:coverage` | Pruebas con reporte de cobertura en `coverage/` |
+| `pnpm check` | oxlint, ESLint y verificación de tipos con vue-tsc |
 
-## Recommended Browser Setup
+## Estructura
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-pnpm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
-pnpm dev
-```
-
-### Type-Check, Compile and Minify for Production
-
-```sh
-pnpm build
-```
-
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-pnpm test:unit
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-pnpm lint
-```
+| Carpeta | Contenido |
+|---|---|
+| `src/modules/<módulo>/views` | Pantallas enrutadas |
+| `src/modules/<módulo>/components` | Componentes del módulo |
+| `src/modules/<módulo>/api` | Llamadas a la API con Axios |
+| `src/modules/<módulo>/store` | Stores de Pinia |
+| `src/modules/<módulo>/types` | Tipos e interfaces |
+| `src/modules/common` | Cliente HTTP, manejo de errores, layout, tema y utilidades compartidas |
+| `src/router` | Rutas y guardas de autenticación y rol |
