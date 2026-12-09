@@ -122,7 +122,7 @@ onMounted(reloadOrders)
 </script>
 
 <template>
-  <section class="rounded-2xl bg-white p-6 shadow-sm">
+  <section class="rounded-2xl neo-panel p-6 shadow-sm">
     <DataTableView
       :columns="columns"
       :rows="orders"
@@ -134,7 +134,7 @@ onMounted(reloadOrders)
       @lazy-load="loadOrders"
     >
       <template #toolbar>
-        <p class="text-sm text-surface-500">Pedidos de todos los clientes, del más reciente</p>
+        <p class="text-sm text-muted-color">Pedidos de todos los clientes, del más reciente</p>
       </template>
       <template #actions="{ row }">
         <Button

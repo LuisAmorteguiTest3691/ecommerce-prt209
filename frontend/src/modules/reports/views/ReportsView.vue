@@ -162,7 +162,7 @@ onMounted(loadReports)
       />
     </div>
 
-    <div class="rounded-2xl bg-white p-6 shadow-sm">
+    <div class="rounded-2xl neo-panel p-6 shadow-sm">
       <DataTableView
         :columns="columns"
         :rows="activeProductRows"
@@ -171,7 +171,7 @@ onMounted(loadReports)
         search-placeholder="Buscar SKU, producto o categoría"
       >
         <template #toolbar>
-          <h2 class="font-semibold text-surface-800">Productos activos e inventario</h2>
+          <h2 class="font-semibold text-color">Productos activos e inventario</h2>
           <Button
             icon="pi pi-refresh"
             severity="secondary"
@@ -210,12 +210,12 @@ onMounted(loadReports)
   align-items: center;
   padding: 1.1rem 1.25rem;
   border-radius: 1rem;
-  background: #fff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  background: var(--neo-panel);
+  box-shadow: var(--neo-panel-shadow);
 }
 
 .stat.is-accent {
-  background: linear-gradient(120deg, #00321a, #006935);
+  background: var(--neo-hero);
   color: #fff;
 }
 
@@ -227,7 +227,7 @@ onMounted(loadReports)
   place-items: center;
   border-radius: 0.75rem;
   background: rgb(140 198 63 / 0.18);
-  color: var(--p-primary-700);
+  color: var(--neo-accent);
 }
 
 .is-accent .stat-icon {
@@ -236,7 +236,7 @@ onMounted(loadReports)
 }
 
 .stat-label {
-  color: var(--p-surface-500);
+  color: var(--p-text-muted-color);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.05em;

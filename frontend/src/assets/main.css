@@ -5,6 +5,46 @@
   --font-sans: 'Inter Variable', system-ui, sans-serif;
 }
 
+:root {
+  --neo-bg: var(--p-surface-50);
+  --neo-panel: #ffffff;
+  --neo-panel-soft: var(--p-surface-50);
+  --neo-border: var(--p-surface-200);
+  --neo-accent: #004f28;
+  --neo-cyan: #006935;
+  --neo-glow: rgb(0 105 53 / 0);
+  --neo-positive: #15803d;
+  --neo-panel-shadow:
+    inset 0 0 0 1px var(--p-surface-200), 0 1px 2px rgb(0 0 0 / 0.04),
+    0 8px 24px -16px rgb(0 36 19 / 0.25);
+  --neo-hero: linear-gradient(120deg, #00321a, #006935);
+  --neo-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  color-scheme: light;
+}
+
+.app-dark {
+  --neo-bg: #030a06;
+  --neo-panel: linear-gradient(160deg, rgb(14 38 26 / 0.78), rgb(5 16 11 / 0.82));
+  --neo-panel-soft: rgb(94 234 212 / 0.05);
+  --neo-border: rgb(94 234 212 / 0.16);
+  --neo-accent: #a3e05a;
+  --neo-cyan: #5eead4;
+  --neo-glow: rgb(94 234 212 / 0.7);
+  --neo-positive: #4ade80;
+  --neo-panel-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06), inset 0 0 0 1px var(--neo-border),
+    0 18px 40px -22px rgb(0 0 0 / 0.9);
+  --neo-hero:
+    radial-gradient(circle at 100% 0%, rgb(94 234 212 / 0.28), transparent 45%),
+    radial-gradient(circle at 0% 100%, rgb(140 198 63 / 0.22), transparent 50%),
+    linear-gradient(120deg, #021a10, #04402a 60%, #0b5e4a);
+  color-scheme: dark;
+}
+
+.text-positive {
+  color: var(--neo-positive);
+}
+
 html,
 body {
   margin: 0;
@@ -13,6 +53,85 @@ body {
   background-color: var(--p-surface-50);
   color: var(--p-surface-800);
   -webkit-font-smoothing: antialiased;
+}
+
+.app-dark body {
+  background-color: var(--neo-bg);
+  color: var(--p-text-color);
+}
+
+.app-dark ::selection {
+  background: rgb(94 234 212 / 0.35);
+  color: #ffffff;
+}
+
+.app-dark * {
+  scrollbar-color: rgb(94 234 212 / 0.35) transparent;
+  scrollbar-width: thin;
+}
+
+.neo-panel {
+  position: relative;
+  background: var(--neo-panel);
+  box-shadow: var(--neo-panel-shadow);
+}
+
+.app-dark .neo-panel {
+  backdrop-filter: blur(14px) saturate(130%);
+}
+
+.neo-panel::before {
+  position: absolute;
+  top: 0;
+  left: 1.5rem;
+  width: 6rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--neo-cyan), var(--neo-accent), transparent);
+  box-shadow: 0 0 10px var(--neo-glow);
+  content: '';
+  pointer-events: none;
+}
+
+.app-dark .p-dialog,
+.app-dark .p-drawer,
+.app-dark .p-confirmdialog {
+  box-shadow:
+    0 0 0 1px rgb(94 234 212 / 0.25),
+    0 0 40px -10px rgb(45 212 191 / 0.35),
+    0 30px 60px -20px rgb(0 0 0 / 0.9) !important;
+}
+
+.app-dark .p-dialog-mask,
+.app-dark .p-drawer-mask {
+  backdrop-filter: blur(6px);
+}
+
+.app-dark .p-dialog-title,
+.app-dark .p-drawer-title {
+  background: linear-gradient(90deg, #ffffff, #d9f5b5 70%, var(--neo-accent));
+  background-clip: text;
+  color: transparent;
+}
+
+.app-dark .p-datatable-thead > tr > th {
+  color: var(--neo-cyan);
+  font-family: var(--neo-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.app-dark .p-datatable-tbody > tr {
+  transition: background-color 0.2s ease;
+}
+
+.app-dark .p-datatable-tbody > tr:hover {
+  background: rgb(94 234 212 / 0.06) !important;
+}
+
+.app-dark .p-toast-message {
+  backdrop-filter: blur(14px);
 }
 
 h1,

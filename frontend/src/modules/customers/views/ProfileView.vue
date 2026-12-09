@@ -291,7 +291,7 @@ onMounted(loadData)
   gap: 1rem;
   padding: 1.25rem 1.5rem;
   border-radius: 1rem;
-  background: linear-gradient(120deg, #00321a, #006935);
+  background: var(--neo-hero);
   color: #fff;
   box-shadow: 0 12px 24px -12px rgb(0 50 26 / 0.6);
 }
@@ -328,19 +328,19 @@ onMounted(loadData)
   gap: 1.5rem;
   padding: 1.75rem;
   border-radius: 1rem;
-  background: #fff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  background: var(--neo-panel);
+  box-shadow: var(--neo-panel-shadow);
 }
 
 .card-title {
-  color: var(--p-surface-800);
+  color: var(--p-text-color);
   font-size: 1.1rem;
   font-weight: 600;
 }
 
 .card-subtitle {
   margin-top: 0.15rem;
-  color: var(--p-surface-500);
+  color: var(--p-text-muted-color);
   font-size: 0.875rem;
 }
 

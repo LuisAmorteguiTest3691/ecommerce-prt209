@@ -214,7 +214,7 @@ async function save() {
 }
 
 .field-hint {
-  color: var(--p-surface-400);
+  color: var(--p-text-muted-color);
   font-size: 0.75rem;
 }
 

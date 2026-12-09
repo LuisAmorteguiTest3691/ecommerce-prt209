@@ -252,7 +252,7 @@ onMounted(async () => {
   gap: 1rem;
   padding: 1.1rem 1.4rem;
   border-radius: 1rem;
-  background: linear-gradient(120deg, #00321a, #006935 60%, #8cc63f);
+  background: var(--neo-hero);
   color: #fff;
   box-shadow: 0 12px 24px -12px rgb(0 50 26 / 0.6);
 }
@@ -285,8 +285,8 @@ onMounted(async () => {
   gap: 0.75rem;
   padding: 1rem;
   border-radius: 1rem;
-  background: #fff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  background: var(--neo-panel);
+  box-shadow: var(--neo-panel-shadow);
 }
 
 .toolbar-search {
@@ -309,9 +309,9 @@ onMounted(async () => {
   flex-direction: column;
   gap: 0.4rem;
   padding: 1.25rem;
-  border: 1px solid var(--p-surface-200);
+  border: 1px solid var(--neo-border);
   border-radius: 1rem;
-  background: #fff;
+  background: var(--neo-panel);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -327,7 +327,7 @@ onMounted(async () => {
   padding: 0.15rem 0.6rem;
   border-radius: 9999px;
   background: rgb(140 198 63 / 0.18);
-  color: var(--p-primary-800);
+  color: var(--neo-accent);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -335,7 +335,7 @@ onMounted(async () => {
 }
 
 .product-name {
-  color: var(--p-surface-800);
+  color: var(--p-text-color);
   font-size: 1.05rem;
   font-weight: 700;
 }
@@ -345,13 +345,13 @@ onMounted(async () => {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  color: var(--p-surface-500);
+  color: var(--p-text-muted-color);
   font-size: 0.85rem;
   line-clamp: 2;
 }
 
 .product-sku {
-  color: var(--p-surface-400);
+  color: var(--p-text-muted-color);
   font-size: 0.75rem;
 }
 
@@ -365,7 +365,7 @@ onMounted(async () => {
 }
 
 .product-price {
-  color: var(--p-primary-800);
+  color: var(--neo-accent);
   font-size: 1.15rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -378,12 +378,12 @@ onMounted(async () => {
   gap: 0.5rem;
   padding: 3rem;
   border-radius: 1rem;
-  background: #fff;
-  color: var(--p-surface-500);
+  background: var(--neo-panel);
+  color: var(--p-text-muted-color);
 }
 
 .empty .pi {
-  color: var(--p-primary-600);
+  color: var(--neo-accent);
   font-size: 2rem;
 }
 </style>

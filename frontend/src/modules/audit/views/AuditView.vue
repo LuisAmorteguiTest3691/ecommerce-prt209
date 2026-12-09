@@ -120,7 +120,7 @@ onMounted(() => Promise.all([loadUsers(), loadLogs(lastLazyEvent.value)]))
 </script>
 
 <template>
-  <section class="rounded-2xl bg-white p-6 shadow-sm">
+  <section class="rounded-2xl neo-panel p-6 shadow-sm">
     <DataTableView
       :columns="columns"
       :rows="logs"
@@ -132,7 +132,7 @@ onMounted(() => Promise.all([loadUsers(), loadLogs(lastLazyEvent.value)]))
       @lazy-load="loadLogs"
     >
       <template #toolbar>
-        <p class="text-sm text-surface-500">Eventos del sistema, del más reciente</p>
+        <p class="text-sm text-muted-color">Eventos del sistema, del más reciente</p>
       </template>
       <template #actions="{ row }">
         <Button

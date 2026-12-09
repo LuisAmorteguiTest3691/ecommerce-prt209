@@ -57,8 +57,8 @@ function barWidth(entry: RankingEntry): string {
   gap: 1.25rem;
   padding: 1.5rem;
   border-radius: 1rem;
-  background: #fff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  background: var(--neo-panel);
+  box-shadow: var(--neo-panel-shadow);
 }
 
 .ranking-header {
@@ -74,18 +74,18 @@ function barWidth(entry: RankingEntry): string {
   place-items: center;
   border-radius: 0.6rem;
   background: rgb(140 198 63 / 0.18);
-  color: var(--p-primary-700);
+  color: var(--neo-accent);
 }
 
 .ranking-title {
-  color: var(--p-surface-800);
+  color: var(--p-text-color);
   font-size: 1.05rem;
   font-weight: 600;
 }
 
 .ranking-empty {
   padding: 2rem 0;
-  color: var(--p-surface-500);
+  color: var(--p-text-muted-color);
   text-align: center;
 }
 
@@ -108,8 +108,8 @@ function barWidth(entry: RankingEntry): string {
   flex-shrink: 0;
   place-items: center;
   border-radius: 9999px;
-  background: var(--p-surface-100);
-  color: var(--p-surface-600);
+  background: var(--neo-panel-soft);
+  color: var(--p-text-muted-color);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -135,7 +135,7 @@ function barWidth(entry: RankingEntry): string {
 
 .ranking-name {
   overflow: hidden;
-  color: var(--p-surface-800);
+  color: var(--p-text-color);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -143,7 +143,7 @@ function barWidth(entry: RankingEntry): string {
 
 .ranking-value {
   flex-shrink: 0;
-  color: var(--p-primary-800);
+  color: var(--neo-accent);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -152,7 +152,7 @@ function barWidth(entry: RankingEntry): string {
   height: 0.5rem;
   overflow: hidden;
   border-radius: 9999px;
-  background: var(--p-surface-100);
+  background: var(--neo-panel-soft);
 }
 
 .ranking-bar {
@@ -164,7 +164,7 @@ function barWidth(entry: RankingEntry): string {
 }
 
 .ranking-subtitle {
-  color: var(--p-surface-500);
+  color: var(--p-text-muted-color);
   font-size: 0.78rem;
 }
 </style>

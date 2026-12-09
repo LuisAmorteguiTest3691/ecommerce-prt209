@@ -96,7 +96,7 @@ watch(visible, (opened) => {
     :header="product?.name ?? 'Inventario'"
     class="w-full! md:w-[38rem]!"
   >
-    <p class="mb-5 text-sm text-surface-500">SKU {{ product?.sku }}</p>
+    <p class="mb-5 text-sm text-muted-color">SKU {{ product?.sku }}</p>
 
     <div class="mb-6 grid grid-cols-3 gap-3">
       <div class="stat-card">
@@ -157,7 +157,7 @@ watch(visible, (opened) => {
       />
     </div>
 
-    <h3 class="mb-3 text-base font-semibold text-surface-700">Movimientos</h3>
+    <h3 class="mb-3 text-base font-semibold text-color">Movimientos</h3>
     <DataTable
       :value="movements"
       :loading="loading"
@@ -209,21 +209,21 @@ watch(visible, (opened) => {
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.85rem 1rem;
-  border: 1px solid var(--p-surface-200);
+  border: 1px solid var(--neo-border);
   border-left: 3px solid #8cc63f;
   border-radius: 0.75rem;
-  background: var(--p-surface-50);
+  background: var(--neo-panel-soft);
 }
 
 .stat-label {
-  color: var(--p-surface-500);
+  color: var(--p-text-muted-color);
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
 }
 
 .stat-value {
-  color: var(--p-primary-800);
+  color: var(--neo-accent);
   font-size: 1.6rem;
   font-weight: 700;
   line-height: 1.1;

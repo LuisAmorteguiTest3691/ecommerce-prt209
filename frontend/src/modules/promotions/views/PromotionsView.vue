@@ -135,7 +135,7 @@ onMounted(loadPeriods)
       </div>
     </div>
 
-    <div class="rounded-2xl bg-white p-6 shadow-sm">
+    <div class="rounded-2xl neo-panel p-6 shadow-sm">
       <DataTableView
         :columns="columns"
         :rows="rows"
@@ -192,15 +192,15 @@ onMounted(loadPeriods)
   padding: 1.25rem 1.5rem;
   border-left: 4px solid #8cc63f;
   border-radius: 1rem;
-  background: linear-gradient(110deg, #004f28, #006935 60%, #2e8a5a);
+  background: var(--neo-hero);
   box-shadow: 0 12px 30px -18px rgb(0 36 19 / 0.7);
   color: #ffffff;
 }
 
 .current-card.is-empty {
-  border-left-color: var(--p-surface-300);
-  background: #ffffff;
-  color: var(--p-surface-700);
+  border-left-color: var(--neo-border);
+  background: var(--neo-panel);
+  color: var(--p-text-color);
 }
 
 .current-icon {
@@ -216,8 +216,8 @@ onMounted(loadPeriods)
 }
 
 .is-empty .current-icon {
-  background: var(--p-surface-100);
-  color: var(--p-surface-500);
+  background: var(--neo-panel-soft);
+  color: var(--p-text-muted-color);
 }
 
 .current-label {

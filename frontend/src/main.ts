@@ -18,6 +18,9 @@ const app = createApp(App)
 app.use(PrimeVue, {
   theme: {
     preset: CorporatePreset,
+    options: {
+      darkModeSelector: '.app-dark',
+    },
   },
   locale: {
     accept: 'Sí',

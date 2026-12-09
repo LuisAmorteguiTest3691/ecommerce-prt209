@@ -77,8 +77,8 @@ async function checkout() {
     <div class="cart">
       <div v-if="cart.isEmpty" class="cart-empty">
         <i class="pi pi-shopping-cart" />
-        <p class="font-semibold text-surface-700">Tu carrito está vacío</p>
-        <p class="text-sm text-surface-500">Agrega productos desde el catálogo.</p>
+        <p class="font-semibold text-color">Tu carrito está vacío</p>
+        <p class="text-sm text-muted-color">Agrega productos desde el catálogo.</p>
       </div>
 
       <ul v-else class="cart-list">
@@ -125,8 +125,8 @@ async function checkout() {
         <label class="random-option" for="cart-random-order">
           <ToggleSwitch v-model="randomOrder" input-id="cart-random-order" />
           <span>
-            <span class="block font-semibold text-surface-800">Pedido aleatorio</span>
-            <span class="block text-xs text-surface-500">
+            <span class="block font-semibold text-color">Pedido aleatorio</span>
+            <span class="block text-xs text-muted-color">
               {{
                 hasActivePeriod
                   ? 'Con el periodo de descuento vigente recibe un descuento adicional.'
@@ -140,7 +140,7 @@ async function checkout() {
           <span>Subtotal ({{ cart.count }} unidades)</span>
           <span class="summary-value">{{ formatCurrency(cart.subtotal) }}</span>
         </div>
-        <p class="text-xs text-surface-500">
+        <p class="text-xs text-muted-color">
           Los descuentos se calculan al confirmar y los verás en el detalle del pedido.
         </p>
 
@@ -184,7 +184,7 @@ async function checkout() {
 
 .cart-empty .pi {
   margin-bottom: 0.5rem;
-  color: var(--p-primary-600);
+  color: var(--neo-accent);
   font-size: 2.5rem;
 }
 
@@ -199,7 +199,7 @@ async function checkout() {
   flex-direction: column;
   gap: 0.6rem;
   padding: 0.85rem 1rem;
-  border: 1px solid var(--p-surface-200);
+  border: 1px solid var(--neo-border);
   border-radius: 0.75rem;
 }
 
@@ -213,19 +213,19 @@ async function checkout() {
 
 .cart-item-name {
   overflow: hidden;
-  color: var(--p-surface-800);
+  color: var(--p-text-color);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .cart-item-price {
-  color: var(--p-surface-500);
+  color: var(--p-text-muted-color);
   font-size: 0.8rem;
 }
 
 .cart-item-total {
-  color: var(--p-primary-800);
+  color: var(--neo-accent);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -235,7 +235,7 @@ async function checkout() {
   flex-direction: column;
   gap: 0.85rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--p-surface-200);
+  border-top: 1px solid var(--neo-border);
 }
 
 .random-option {
@@ -244,7 +244,7 @@ async function checkout() {
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   border-radius: 0.75rem;
-  background: var(--p-surface-50);
+  background: var(--neo-panel-soft);
   cursor: pointer;
 }
 
@@ -252,11 +252,11 @@ async function checkout() {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  color: var(--p-surface-600);
+  color: var(--p-text-muted-color);
 }
 
 .summary-value {
-  color: var(--p-primary-800);
+  color: var(--neo-accent);
   font-size: 1.25rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;

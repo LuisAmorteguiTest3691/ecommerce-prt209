@@ -67,7 +67,7 @@ function prettyJson(value: string | null): string {
         <section>
           <h3 class="values-title">Valores registrados</h3>
           <pre v-if="log.newValues" class="values-code">{{ prettyJson(log.newValues) }}</pre>
-          <p v-else class="text-sm text-surface-500">Sin datos registrados.</p>
+          <p v-else class="text-sm text-muted-color">Sin datos registrados.</p>
         </section>
       </div>
     </div>
@@ -87,11 +87,11 @@ function prettyJson(value: string | null): string {
   gap: 1rem;
   padding: 1rem 1.25rem;
   border-radius: 0.75rem;
-  background: var(--p-surface-50);
+  background: var(--neo-panel-soft);
 }
 
 .audit-meta dt {
-  color: var(--p-surface-500);
+  color: var(--p-text-muted-color);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -100,7 +100,7 @@ function prettyJson(value: string | null): string {
 
 .audit-meta dd {
   margin-top: 0.2rem;
-  color: var(--p-surface-800);
+  color: var(--p-text-color);
   font-weight: 600;
 }
 
@@ -112,7 +112,7 @@ function prettyJson(value: string | null): string {
 
 .values-title {
   margin-bottom: 0.5rem;
-  color: var(--p-surface-500);
+  color: var(--p-text-muted-color);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.05em;

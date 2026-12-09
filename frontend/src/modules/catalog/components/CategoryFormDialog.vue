@@ -132,7 +132,7 @@ async function save() {
           />
           <label for="category-description">Descripción (opcional)</label>
         </FloatLabel>
-        <small class="self-end text-surface-400">{{ form.description.length }}/300</small>
+        <small class="self-end text-muted-color">{{ form.description.length }}/300</small>
       </div>
 
       <div class="flex justify-end gap-2">

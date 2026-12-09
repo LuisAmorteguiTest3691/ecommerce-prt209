@@ -177,9 +177,9 @@ async function save() {
     :style="{ width: '27rem' }"
     :breakpoints="{ '575px': '92vw' }"
     :pt="{
-      header: { style: 'padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--p-surface-200)' },
+      header: { style: 'padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--neo-border)' },
       content: { style: 'padding: 1.5rem' },
-      footer: { style: 'padding: 1rem 1.5rem; border-top: 1px solid var(--p-surface-200)' },
+      footer: { style: 'padding: 1rem 1.5rem; border-top: 1px solid var(--neo-border)' },
     }"
   >
     <template #header>
@@ -275,23 +275,19 @@ async function save() {
 
 <style scoped>
 .tone-entry {
-  --tone: #16a34a;
-  --tone-soft: #dcfce7;
+  --tone: light-dark(#15803d, #4ade80);
 }
 
 .tone-exit {
-  --tone: #dc2626;
-  --tone-soft: #fee2e2;
+  --tone: light-dark(#dc2626, #f87171);
 }
 
 .tone-adjust {
-  --tone: #0284c7;
-  --tone-soft: #e0f2fe;
+  --tone: light-dark(#0284c7, #38bdf8);
 }
 
 .tone-min {
-  --tone: #006935;
-  --tone-soft: #e8f4ed;
+  --tone: light-dark(#006935, #a3e05a);
 }
 
 .dialog-heading {
@@ -306,7 +302,7 @@ async function save() {
 }
 
 .dialog-title {
-  color: var(--p-surface-800);
+  color: var(--p-text-color);
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.3;
@@ -314,7 +310,7 @@ async function save() {
 
 .dialog-subtitle {
   overflow: hidden;
-  color: var(--p-surface-500);
+  color: var(--p-text-muted-color);
   font-size: 0.8rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -328,7 +324,8 @@ async function save() {
   align-items: center;
   justify-content: center;
   border-radius: 0.75rem;
-  background: var(--tone-soft);
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  box-shadow: 0 0 18px -6px var(--tone);
   color: var(--tone);
   font-size: 1.15rem;
 }
@@ -344,10 +341,10 @@ async function save() {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: 1rem 1.25rem;
-  border: 1px solid var(--p-surface-200);
+  border: 1px solid var(--neo-border);
   border-left: 3px solid var(--tone);
   border-radius: 0.75rem;
-  background: var(--p-surface-50);
+  background: var(--neo-panel-soft);
 }
 
 .preview-item {
@@ -358,7 +355,7 @@ async function save() {
 }
 
 .preview-label {
-  color: var(--p-surface-500);
+  color: var(--p-text-muted-color);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -366,7 +363,7 @@ async function save() {
 }
 
 .preview-value {
-  color: var(--p-surface-700);
+  color: var(--p-text-color);
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1;
@@ -378,7 +375,7 @@ async function save() {
 }
 
 .preview-arrow {
-  color: var(--p-surface-400);
+  color: var(--p-text-muted-color);
 }
 
 .field {
@@ -396,7 +393,7 @@ async function save() {
 
 .field-counter {
   margin-left: auto;
-  color: var(--p-surface-400);
+  color: var(--p-text-muted-color);
   font-size: 0.75rem;
 }
 </style>

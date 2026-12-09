@@ -131,7 +131,7 @@ onMounted(() => Promise.all([loadUsers(), loadRoles()]))
 </script>
 
 <template>
-  <section class="rounded-2xl bg-white p-6 shadow-sm">
+  <section class="rounded-2xl neo-panel p-6 shadow-sm">
     <DataTableView
       :columns="columns"
       :rows="rows"

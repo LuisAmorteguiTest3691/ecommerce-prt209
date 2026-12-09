@@ -142,7 +142,7 @@ onMounted(async () => {
       </div>
     </Message>
 
-    <div class="rounded-2xl bg-white p-6 shadow-sm">
+    <div class="rounded-2xl neo-panel p-6 shadow-sm">
       <DataTableView
         :columns="columns"
         :rows="products"
@@ -154,7 +154,7 @@ onMounted(async () => {
         @lazy-load="loadProducts"
       >
         <template #toolbar>
-          <p class="text-sm text-surface-500">Selecciona un producto para ver su stock</p>
+          <p class="text-sm text-muted-color">Selecciona un producto para ver su stock</p>
         </template>
         <template #actions="{ row }">
           <Button

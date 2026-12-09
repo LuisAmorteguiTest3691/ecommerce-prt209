@@ -25,7 +25,7 @@ const status = computed(() => (props.order ? ORDER_STATUS_META[props.order.statu
   >
     <div v-if="order" class="detail">
       <div class="detail-meta">
-        <span class="text-sm text-surface-500">{{ formatDateTime(order.orderDate) }}</span>
+        <span class="text-sm text-muted-color">{{ formatDateTime(order.orderDate) }}</span>
         <div class="flex flex-wrap gap-2">
           <Tag v-if="order.randomOrder" value="Aleatorio" severity="info" icon="pi pi-sparkles" />
           <Tag v-if="status" :value="status.label" :severity="status.severity" />
@@ -56,10 +56,10 @@ const status = computed(() => (props.order ? ORDER_STATUS_META[props.order.statu
               <p class="item-name">{{ discount.name }}</p>
               <p class="item-sub">{{ discount.percentage }}%</p>
             </div>
-            <span class="item-total text-green-700">-{{ formatCurrency(discount.amount) }}</span>
+            <span class="item-total text-positive">-{{ formatCurrency(discount.amount) }}</span>
           </li>
         </ul>
-        <p v-else class="text-sm text-surface-500">Este pedido no tuvo descuentos.</p>
+        <p v-else class="text-sm text-muted-color">Este pedido no tuvo descuentos.</p>
       </section>
 
       <section class="totals">
@@ -69,7 +69,7 @@ const status = computed(() => (props.order ? ORDER_STATUS_META[props.order.statu
         </div>
         <div class="total-row">
           <span>Descuentos</span>
-          <span class="text-green-700">-{{ formatCurrency(order.discountTotal) }}</span>
+          <span class="text-positive">-{{ formatCurrency(order.discountTotal) }}</span>
         </div>
         <div class="total-row is-grand">
           <span>Total</span>
@@ -99,7 +99,7 @@ const status = computed(() => (props.order ? ORDER_STATUS_META[props.order.statu
 
 .detail-title {
   margin-bottom: 0.6rem;
-  color: var(--p-surface-500);
+  color: var(--p-text-muted-color);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -109,7 +109,7 @@ const status = computed(() => (props.order ? ORDER_STATUS_META[props.order.statu
 .item-list {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--p-surface-200);
+  border: 1px solid var(--neo-border);
   border-radius: 0.75rem;
 }
 
@@ -122,19 +122,19 @@ const status = computed(() => (props.order ? ORDER_STATUS_META[props.order.statu
 }
 
 .item + .item {
-  border-top: 1px solid var(--p-surface-200);
+  border-top: 1px solid var(--neo-border);
 }
 
 .item-name {
   overflow: hidden;
-  color: var(--p-surface-800);
+  color: var(--p-text-color);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .item-sub {
-  color: var(--p-surface-500);
+  color: var(--p-text-muted-color);
   font-size: 0.8rem;
 }
 
@@ -150,20 +150,20 @@ const status = computed(() => (props.order ? ORDER_STATUS_META[props.order.statu
   gap: 0.5rem;
   padding: 1rem 1.25rem;
   border-radius: 0.75rem;
-  background: var(--p-surface-50);
+  background: var(--neo-panel-soft);
 }
 
 .total-row {
   display: flex;
   justify-content: space-between;
-  color: var(--p-surface-600);
+  color: var(--p-text-muted-color);
   font-variant-numeric: tabular-nums;
 }
 
 .total-row.is-grand {
   padding-top: 0.5rem;
-  border-top: 1px dashed var(--p-surface-300);
-  color: var(--p-primary-800);
+  border-top: 1px dashed var(--neo-border);
+  color: var(--neo-accent);
   font-size: 1.15rem;
   font-weight: 700;
 }
