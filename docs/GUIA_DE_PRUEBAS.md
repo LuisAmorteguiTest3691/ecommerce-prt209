@@ -170,6 +170,19 @@ Entrar como `admin@ecommerce.com`. El menú muestra además Categorías, Product
 | FE-ADM-15 | Reportes | Abrir Reportes después de pagar pedidos | Ranking de productos más vendidos y de clientes frecuentes (solo pedidos pagados); tabla de productos activos con stock |
 | FE-ADM-16 | Auditoría | Filtrar Entidad = Pedido y abrir el detalle de un registro | Solo eventos de pedidos; el detalle muestra fecha, usuario, acción y valores en JSON |
 
+### Encabezado, temas y notificaciones
+
+| ID | Pasos | Resultado esperado |
+|---|---|---|
+| FE-UI-01 | Con cualquier usuario, clic en la tarjeta del usuario del encabezado | Se abre un menú con el nombre, el rol, Mi perfil, Mis pedidos, cambio de tema y Cerrar sesión (en rojo) |
+| FE-UI-02 | Elegir **Cerrar sesión** en ese menú | Vuelve al login y la sesión queda cerrada |
+| FE-UI-03 | Girar el carrusel con la rueda del mouse o arrastrando, sin hacer clic, y esperar unos segundos | El carrusel vuelve solo a la pantalla activa |
+| FE-UI-04 | Clic en el botón de sol del encabezado | Toda la aplicación pasa al tema claro; el botón cambia a una luna |
+| FE-UI-05 | Recargar la página (F5) y luego cerrar sesión | El tema claro se conserva al recargar; el login y el registro mantienen su diseño propio con cualquier tema |
+| FE-UI-06 | Con cliente1 y un pedido pendiente, abrir la campana | El contador coincide con los pendientes; aparecen el pedido pendiente de pago y la promoción vigente; clic en el pedido lleva a Mis pedidos |
+| FE-UI-07 | Con el administrador y un producto con stock bajo (FE-ADM-08), abrir la campana | Aparecen las secciones Pedidos pendientes, Stock bajo y Promociones; clic en el producto lleva a Inventario |
+| FE-UI-08 | Pagar o cancelar todos los pedidos pendientes, quitar el stock bajo y desactivar la promoción; abrir la campana y pulsar actualizar | Sin contador y con el mensaje "Estás al día, no tienes pendientes." |
+
 ## Casos de prueba del backend (Scalar)
 
 Se ejecutan en http://localhost:8080/scalar. Toda respuesta tiene esta forma; se valida el código HTTP, `success` y el texto de `message`:
@@ -282,6 +295,7 @@ Marcar cada grupo de casos al terminarlo. Un grupo queda **Aprobado** solo si to
 | Catálogo y carrito (front) | FE-CAT-01 a 09 | Pendiente | | | |
 | Mis pedidos (front) | FE-PED-01 a 05 | Pendiente | | | |
 | Administración (front) | FE-ADM-01 a 16 | Pendiente | | | |
+| Encabezado, temas y notificaciones (front) | FE-UI-01 a 08 | Pendiente | | | |
 | Seguridad (API) | BE-SEC-01 a 10 | Pendiente | | | |
 | Catálogo e inventario (API) | BE-CAT-01 a 06, BE-INV-01 a 05 | Pendiente | | | |
 | Promociones (API) | BE-PRO-01 a 03 | Pendiente | | | |

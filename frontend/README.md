@@ -22,5 +22,7 @@ Aplicación web en Vue 3 + TypeScript para clientes y administradores del e-comm
 | `src/modules/<módulo>/api` | Llamadas a la API con Axios |
 | `src/modules/<módulo>/store` | Stores de Pinia |
 | `src/modules/<módulo>/types` | Tipos e interfaces |
-| `src/modules/common` | Cliente HTTP, manejo de errores, layout, tema y utilidades compartidas |
+| `src/modules/common` | Cliente HTTP, manejo de errores, layout con encabezado y carrusel, utilidades compartidas |
+| `src/modules/common/theme` | Preset de PrimeVue con los temas oscuro y claro, y store que guarda el tema elegido |
+| `src/modules/notifications` | Campana de notificaciones con los pendientes según el rol |
 | `src/router` | Rutas y guardas de autenticación y rol |

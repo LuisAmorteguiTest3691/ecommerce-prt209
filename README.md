@@ -7,6 +7,7 @@ Servicio de e-commerce para gestionar catálogo, inventario, clientes, pedidos y
 - [Funcionalidades](#funcionalidades)
 - [Tecnologías](#tecnologías)
 - [Arquitectura](#arquitectura)
+- [Interfaz](#interfaz)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Requisitos](#requisitos)
 - [Puesta en marcha local](#puesta-en-marcha-local)
@@ -29,6 +30,8 @@ Servicio de e-commerce para gestionar catálogo, inventario, clientes, pedidos y
 | Usuarios | — | Crear, editar, activar y desactivar usuarios y asignar roles |
 | Reportes | — | Productos más vendidos, clientes frecuentes y productos activos |
 | Auditoría | — | Consulta de eventos con detalle de valores en JSON |
+| Notificaciones | Sus pedidos pendientes de pago y la promoción vigente | Pedidos pendientes de todos los clientes, productos con stock bajo y la promoción vigente |
+| Interfaz | Tema oscuro o claro, con la preferencia guardada en el navegador | Igual que el cliente |
 
 ## Tecnologías
 
@@ -67,12 +70,24 @@ flowchart LR
 |---|---|
 | `domain` | Entidades, objetos de valor, reglas de negocio y excepciones de dominio |
 | `application` | Servicios de casos de uso, DTO, mapeos e interfaces de repositorio |
-| `infrastructure` | Implementación de repositorios: escritura con Spring Data JPA y consultas con Querydsl; migraciones Flyway |
+| `infrastructure` | Entidades JPA con restricciones estándar de Jakarta Persistence (`@CheckConstraint`), implementación de repositorios (escritura con Spring Data JPA y consultas con Querydsl) y migraciones Flyway |
 | `api` | Controladores REST, seguridad JWT, manejo global de errores y arranque de la aplicación |
 
-El frontend se organiza por módulos funcionales en `frontend/src/modules` (`auth`, `catalog`, `inventory`, `shop`, `orders`, `customers`, `promotions`, `users`, `reports`, `audit`, `master`, `home`, `common`). Cada módulo agrupa sus vistas, componentes, servicios de API, tipos y stores de Pinia.
+El frontend se organiza por módulos funcionales en `frontend/src/modules` (`auth`, `catalog`, `inventory`, `shop`, `orders`, `customers`, `promotions`, `users`, `reports`, `audit`, `master`, `notifications`, `home`, `common`). Cada módulo agrupa sus vistas, componentes, servicios de API, tipos y stores de Pinia.
 
 Los diagramas de modelo entidad-relación, arquitectura y clases están en [docs/diagramas](docs/diagramas) (formato draw.io).
+
+## Interfaz
+
+| Elemento | Descripción |
+|---|---|
+| Encabezado | Tarjeta con el logo y el usuario. Al hacer clic en el usuario se abre un menú con Mi perfil, Mis pedidos, cambio de tema y Cerrar sesión |
+| Navegación | Carrusel 3D con las opciones permitidas para el rol. Se gira con la rueda del mouse, arrastrando o con clic, y vuelve solo a la pantalla activa |
+| Notificaciones | Campana con contador. Abre un panel con los pendientes agrupados por tipo; cada uno lleva a su pantalla. Se actualiza al abrirla, cada minuto y con el botón de actualizar |
+| Temas | Oscuro futurista (predeterminado) y claro empresarial. Se cambian con el botón del encabezado o desde el menú del usuario. El inicio de sesión y el registro conservan siempre su diseño propio |
+| Accesibilidad | Las animaciones se desactivan si el sistema tiene activada la opción de reducir movimiento |
+
+Los temas se definen sobre el preset de PrimeVue en [corporatePreset.ts](frontend/src/modules/common/theme/corporatePreset.ts) y con variables CSS en [main.css](frontend/src/assets/main.css). Los componentes de PrimeVue (tablas, diálogos, formularios, menús y avisos) cambian de tema automáticamente.
 
 ## Estructura del repositorio
 
@@ -166,12 +181,12 @@ Los reportes de cobertura quedan en `backend/<módulo>/target/site/jacoco/index.
 
 | Comando (desde `frontend/`) | Qué hace |
 |---|---|
-| `pnpm test` | Ejecuta las 41 pruebas unitarias con Vitest |
+| `pnpm test` | Ejecuta las 48 pruebas unitarias con Vitest |
 | `pnpm test:coverage` | Pruebas con reporte de cobertura en `frontend/coverage/index.html` |
 | `pnpm check` | Análisis estático con oxlint y ESLint, y verificación de tipos con vue-tsc |
 | `pnpm build` | Verificación de tipos y compilación de producción en `frontend/dist` |
 
-Las pruebas cubren los stores de autenticación y carrito, el manejo de errores HTTP, utilidades de formato, tipos con lógica de estados y el componente de ranking de reportes.
+Las pruebas cubren los stores de autenticación, carrito y tema, el manejo de errores HTTP, utilidades de formato, tipos con lógica de estados, la construcción de notificaciones y el componente de ranking de reportes.
 
 ## API
 
@@ -225,8 +240,8 @@ Todas las respuestas comparten el mismo formato:
 
 | Documento | Contenido |
 |---|---|
-| [docs/GUIA_DE_PRUEBAS.md](docs/GUIA_DE_PRUEBAS.md) | Casos de prueba del frontend y del backend, escenario de punta a punta y plantilla de resultados |
-| [docs/Guia_de_pruebas_PRT-209.docx](docs/Guia_de_pruebas_PRT-209.docx) | La misma guía en formato Word |
+| [docs/GUIA_DE_PRUEBAS.md](docs/GUIA_DE_PRUEBAS.md) | Casos de prueba del frontend y del backend, escenario de punta a punta y plantilla de resultados. Es la versión vigente |
+| [docs/Guia_de_pruebas_PRT-209.docx](docs/Guia_de_pruebas_PRT-209.docx) | Versión anterior de la guía en formato Word, sin los casos de encabezado, temas y notificaciones (FE-UI) |
 | [docs/diagramas](docs/diagramas) | Modelo entidad-relación, arquitectura y diagrama de clases |
 
 ## Versionamiento
