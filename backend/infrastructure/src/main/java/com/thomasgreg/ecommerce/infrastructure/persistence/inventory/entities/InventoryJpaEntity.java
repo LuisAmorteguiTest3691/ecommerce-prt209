@@ -3,13 +3,13 @@ package com.thomasgreg.ecommerce.infrastructure.persistence.inventory.entities;
 import com.thomasgreg.ecommerce.infrastructure.persistence.catalog.entities.ProductJpaEntity;
 import com.thomasgreg.ecommerce.infrastructure.persistence.common.entities.AuditableJpaEntity;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Check;
 
 @Entity
 @Table(name = "Inventories", schema = "INVENTORY",
-        uniqueConstraints = @UniqueConstraint(name = "UQ_Inventories_ProductId", columnNames = "ProductId"))
-@Check(name = "CK_Inventories_Quantity", constraints = "Quantity >= 0")
-@Check(name = "CK_Inventories_MinStock", constraints = "MinStock >= 0")
+        uniqueConstraints = @UniqueConstraint(name = "UQ_Inventories_ProductId", columnNames = "ProductId"),
+        check = {
+                @CheckConstraint(name = "CK_Inventories_Quantity", constraint = "Quantity >= 0"),
+                @CheckConstraint(name = "CK_Inventories_MinStock", constraint = "MinStock >= 0")})
 public class InventoryJpaEntity extends AuditableJpaEntity {
 
     @Id

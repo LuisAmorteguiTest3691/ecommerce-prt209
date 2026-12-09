@@ -3,7 +3,6 @@ package com.thomasgreg.ecommerce.infrastructure.persistence.sales.entities;
 import com.thomasgreg.ecommerce.infrastructure.persistence.common.entities.AuditableJpaEntity;
 import com.thomasgreg.ecommerce.infrastructure.persistence.promotions.entities.DiscountPeriodJpaEntity;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Check;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -13,8 +12,8 @@ import java.util.List;
 @Entity
 @Table(name = "Orders", schema = "SALES",
         uniqueConstraints = @UniqueConstraint(name = "UQ_Orders_OrderNumber", columnNames = "OrderNumber"),
-        indexes = @Index(name = "IX_Orders_CustomerId_OrderDate", columnList = "CustomerId, OrderDate"))
-@Check(name = "CK_Orders_Totals", constraints = "Subtotal >= 0 AND DiscountTotal >= 0 AND Total >= 0")
+        indexes = @Index(name = "IX_Orders_CustomerId_OrderDate", columnList = "CustomerId, OrderDate"),
+        check = @CheckConstraint(name = "CK_Orders_Totals", constraint = "Subtotal >= 0 AND DiscountTotal >= 0 AND Total >= 0"))
 public class OrderJpaEntity extends AuditableJpaEntity {
 
     @Id

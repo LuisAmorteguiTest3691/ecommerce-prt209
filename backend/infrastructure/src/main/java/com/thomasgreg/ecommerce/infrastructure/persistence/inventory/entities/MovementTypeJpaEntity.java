@@ -1,12 +1,11 @@
 package com.thomasgreg.ecommerce.infrastructure.persistence.inventory.entities;
 
 import jakarta.persistence.*;
-import org.hibernate.annotations.Check;
 
 @Entity
 @Table(name = "MovementTypes", schema = "INVENTORY",
-        uniqueConstraints = @UniqueConstraint(name = "UQ_MovementTypes_Code", columnNames = "Code"))
-@Check(name = "CK_MovementTypes_Sign", constraints = "Sign IN (-1, 0, 1)")
+        uniqueConstraints = @UniqueConstraint(name = "UQ_MovementTypes_Code", columnNames = "Code"),
+        check = @CheckConstraint(name = "CK_MovementTypes_Sign", constraint = "Sign IN (-1, 0, 1)"))
 public class MovementTypeJpaEntity {
 
     @Id

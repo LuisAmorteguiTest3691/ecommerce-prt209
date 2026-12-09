@@ -2,14 +2,14 @@ package com.thomasgreg.ecommerce.infrastructure.persistence.audit.entities;
 
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.entities.UserJpaEntity;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Check;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "AuditLogs", schema = "AUDIT")
-@Check(name = "CK_AuditLogs_OldValues", constraints = "OldValues IS NULL OR ISJSON(OldValues) = 1")
-@Check(name = "CK_AuditLogs_NewValues", constraints = "NewValues IS NULL OR ISJSON(NewValues) = 1")
+@Table(name = "AuditLogs", schema = "AUDIT",
+        check = {
+                @CheckConstraint(name = "CK_AuditLogs_OldValues", constraint = "OldValues IS NULL OR ISJSON(OldValues) = 1"),
+                @CheckConstraint(name = "CK_AuditLogs_NewValues", constraint = "NewValues IS NULL OR ISJSON(NewValues) = 1")})
 public class AuditLogJpaEntity {
 
     @Id

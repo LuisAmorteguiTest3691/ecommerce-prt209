@@ -3,13 +3,12 @@ package com.thomasgreg.ecommerce.infrastructure.persistence.inventory.entities;
 import com.thomasgreg.ecommerce.infrastructure.persistence.catalog.entities.ProductJpaEntity;
 import com.thomasgreg.ecommerce.infrastructure.persistence.sales.entities.OrderJpaEntity;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Check;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "InventoryMovements", schema = "INVENTORY")
-@Check(name = "CK_InventoryMovements_Quantity", constraints = "Quantity > 0")
+@Table(name = "InventoryMovements", schema = "INVENTORY",
+        check = @CheckConstraint(name = "CK_InventoryMovements_Quantity", constraint = "Quantity > 0"))
 public class InventoryMovementJpaEntity {
 
     @Id

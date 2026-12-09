@@ -2,13 +2,12 @@ package com.thomasgreg.ecommerce.infrastructure.persistence.promotions.entities;
 
 import com.thomasgreg.ecommerce.infrastructure.persistence.common.entities.AuditableJpaEntity;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Check;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "DiscountPeriods", schema = "PROMOTIONS")
-@Check(name = "CK_DiscountPeriods_Range", constraints = "EndAt > StartAt")
+@Table(name = "DiscountPeriods", schema = "PROMOTIONS",
+        check = @CheckConstraint(name = "CK_DiscountPeriods_Range", constraint = "EndAt > StartAt"))
 public class DiscountPeriodJpaEntity extends AuditableJpaEntity {
 
     @Id

@@ -2,14 +2,13 @@ package com.thomasgreg.ecommerce.infrastructure.persistence.promotions.entities;
 
 import com.thomasgreg.ecommerce.infrastructure.persistence.common.entities.AuditableJpaEntity;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Check;
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "DiscountTypes", schema = "PROMOTIONS",
-        uniqueConstraints = @UniqueConstraint(name = "UQ_DiscountTypes_Code", columnNames = "Code"))
-@Check(name = "CK_DiscountTypes_Percentage", constraints = "Percentage >= 0 AND Percentage <= 100")
+        uniqueConstraints = @UniqueConstraint(name = "UQ_DiscountTypes_Code", columnNames = "Code"),
+        check = @CheckConstraint(name = "CK_DiscountTypes_Percentage", constraint = "Percentage >= 0 AND Percentage <= 100"))
 public class DiscountTypeJpaEntity extends AuditableJpaEntity {
 
     @Id

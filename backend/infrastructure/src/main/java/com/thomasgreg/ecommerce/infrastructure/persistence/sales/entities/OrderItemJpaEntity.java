@@ -2,16 +2,16 @@ package com.thomasgreg.ecommerce.infrastructure.persistence.sales.entities;
 
 import com.thomasgreg.ecommerce.infrastructure.persistence.catalog.entities.ProductJpaEntity;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Check;
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "OrderItems", schema = "SALES",
         uniqueConstraints = @UniqueConstraint(name = "UQ_OrderItems_Order_Product", columnNames = {"OrderId", "ProductId"}),
-        indexes = @Index(name = "IX_OrderItems_ProductId_Quantity", columnList = "ProductId, Quantity"))
-@Check(name = "CK_OrderItems_Quantity", constraints = "Quantity > 0")
-@Check(name = "CK_OrderItems_UnitPrice", constraints = "UnitPrice >= 0")
+        indexes = @Index(name = "IX_OrderItems_ProductId_Quantity", columnList = "ProductId, Quantity"),
+        check = {
+                @CheckConstraint(name = "CK_OrderItems_Quantity", constraint = "Quantity > 0"),
+                @CheckConstraint(name = "CK_OrderItems_UnitPrice", constraint = "UnitPrice >= 0")})
 public class OrderItemJpaEntity {
 
     @Id

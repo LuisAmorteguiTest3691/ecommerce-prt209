@@ -2,7 +2,6 @@ package com.thomasgreg.ecommerce.infrastructure.persistence.catalog.entities;
 
 import com.thomasgreg.ecommerce.infrastructure.persistence.common.entities.AuditableJpaEntity;
 import jakarta.persistence.*;
-import org.hibernate.annotations.Check;
 
 import java.math.BigDecimal;
 
@@ -13,8 +12,8 @@ import java.math.BigDecimal;
                 @Index(name = "IX_Products_Name", columnList = "Name"),
                 @Index(name = "IX_Products_CategoryId_Price", columnList = "CategoryId, Price"),
                 @Index(name = "IX_Products_IsActive", columnList = "IsActive")
-        })
-@Check(name = "CK_Products_Price", constraints = "Price >= 0")
+        },
+        check = @CheckConstraint(name = "CK_Products_Price", constraint = "Price >= 0"))
 public class ProductJpaEntity extends AuditableJpaEntity {
 
     @Id
