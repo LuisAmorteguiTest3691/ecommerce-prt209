@@ -38,6 +38,7 @@
         <jacoco.version>0.8.16</jacoco.version>
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
         <pmd.version>7.30.0</pmd.version>
+        <openfeign-querydsl.version>7.8</openfeign-querydsl.version>
         <argLine></argLine>
     </properties>
 

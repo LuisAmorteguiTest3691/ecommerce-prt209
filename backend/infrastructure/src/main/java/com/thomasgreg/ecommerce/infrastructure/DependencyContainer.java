@@ -64,6 +64,7 @@ import com.thomasgreg.ecommerce.infrastructure.persistence.security.repositories
 import com.thomasgreg.ecommerce.infrastructure.persistence.security.repositories.UserRepositoryImpl;
 import com.thomasgreg.ecommerce.domain.audit.interfaces.services.AuditService;
 import com.thomasgreg.ecommerce.infrastructure.externalservices.audit.services.AuditServiceImpl;
+import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -73,6 +74,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 @Configuration("infrastructureDependencyContainer")
 @EnableConfigurationProperties(JwtConfiguration.class)
 public class DependencyContainer {
+
+    @Bean
+    public JPAQueryFactory jpaQueryFactory(EntityManager entityManager) {
+        return new JPAQueryFactory(entityManager);
+    }
 
     @Bean
     public JwtService jwtService(JwtConfiguration jwtConfiguration) {
@@ -87,83 +93,96 @@ public class DependencyContainer {
     @Bean
     public UserRepository userRepository(UserJpaRepository userJpaRepository,
                                          UserRoleJpaRepository userRoleJpaRepository,
-                                         UserMapper userMapper) {
-        return new UserRepositoryImpl(userJpaRepository, userRoleJpaRepository, userMapper);
+                                         UserMapper userMapper,
+                                         JPAQueryFactory jpaQueryFactory) {
+        return new UserRepositoryImpl(userJpaRepository, userRoleJpaRepository, userMapper, jpaQueryFactory);
     }
 
     @Bean
-    public RoleRepository roleRepository(RoleJpaRepository roleJpaRepository, RoleMapper roleMapper) {
-        return new RoleRepositoryImpl(roleJpaRepository, roleMapper);
+    public RoleRepository roleRepository(RoleJpaRepository roleJpaRepository, RoleMapper roleMapper,
+                                         JPAQueryFactory jpaQueryFactory) {
+        return new RoleRepositoryImpl(roleJpaRepository, roleMapper, jpaQueryFactory);
     }
 
     @Bean
     public AuditLogRepository auditLogRepository(AuditLogJpaRepository auditLogJpaRepository,
-                                                 AuditLogMapper auditLogMapper) {
-        return new AuditLogRepositoryImpl(auditLogJpaRepository, auditLogMapper);
+                                                 AuditLogMapper auditLogMapper,
+                                                 JPAQueryFactory jpaQueryFactory) {
+        return new AuditLogRepositoryImpl(auditLogJpaRepository, auditLogMapper, jpaQueryFactory);
     }
 
     @Bean
     public DocumentTypeRepository documentTypeRepository(DocumentTypeJpaRepository documentTypeJpaRepository,
-                                                         DocumentTypeMapper documentTypeMapper) {
-        return new DocumentTypeRepositoryImpl(documentTypeJpaRepository, documentTypeMapper);
+                                                         DocumentTypeMapper documentTypeMapper,
+                                                         JPAQueryFactory jpaQueryFactory) {
+        return new DocumentTypeRepositoryImpl(documentTypeJpaRepository, documentTypeMapper, jpaQueryFactory);
     }
 
     @Bean
     public SystemParameterRepository systemParameterRepository(SystemParameterJpaRepository systemParameterJpaRepository,
-                                                               SystemParameterMapper systemParameterMapper) {
-        return new SystemParameterRepositoryImpl(systemParameterJpaRepository, systemParameterMapper);
+                                                               SystemParameterMapper systemParameterMapper,
+                                                               JPAQueryFactory jpaQueryFactory) {
+        return new SystemParameterRepositoryImpl(systemParameterJpaRepository, systemParameterMapper, jpaQueryFactory);
     }
 
     @Bean
     public DiscountTypeRepository discountTypeRepository(DiscountTypeJpaRepository discountTypeJpaRepository,
-                                                         DiscountTypeMapper discountTypeMapper) {
-        return new DiscountTypeRepositoryImpl(discountTypeJpaRepository, discountTypeMapper);
+                                                         DiscountTypeMapper discountTypeMapper,
+                                                         JPAQueryFactory jpaQueryFactory) {
+        return new DiscountTypeRepositoryImpl(discountTypeJpaRepository, discountTypeMapper, jpaQueryFactory);
     }
 
     @Bean
     public DiscountPeriodRepository discountPeriodRepository(DiscountPeriodJpaRepository discountPeriodJpaRepository,
-                                                             DiscountPeriodMapper discountPeriodMapper) {
-        return new DiscountPeriodRepositoryImpl(discountPeriodJpaRepository, discountPeriodMapper);
+                                                             DiscountPeriodMapper discountPeriodMapper,
+                                                             JPAQueryFactory jpaQueryFactory) {
+        return new DiscountPeriodRepositoryImpl(discountPeriodJpaRepository, discountPeriodMapper, jpaQueryFactory);
     }
 
     @Bean
     public CategoryRepository categoryRepository(CategoryJpaRepository categoryJpaRepository,
-                                                 CategoryMapper categoryMapper) {
-        return new CategoryRepositoryImpl(categoryJpaRepository, categoryMapper);
+                                                 CategoryMapper categoryMapper,
+                                                 JPAQueryFactory jpaQueryFactory) {
+        return new CategoryRepositoryImpl(categoryJpaRepository, categoryMapper, jpaQueryFactory);
     }
 
     @Bean
     public ProductRepository productRepository(ProductJpaRepository productJpaRepository,
-                                               ProductMapper productMapper) {
-        return new ProductRepositoryImpl(productJpaRepository, productMapper);
+                                               ProductMapper productMapper,
+                                               JPAQueryFactory jpaQueryFactory) {
+        return new ProductRepositoryImpl(productJpaRepository, productMapper, jpaQueryFactory);
     }
 
     @Bean
     public CustomerRepository customerRepository(CustomerJpaRepository customerJpaRepository,
-                                                 CustomerMapper customerMapper) {
-        return new CustomerRepositoryImpl(customerJpaRepository, customerMapper);
+                                                 CustomerMapper customerMapper,
+                                                 JPAQueryFactory jpaQueryFactory) {
+        return new CustomerRepositoryImpl(customerJpaRepository, customerMapper, jpaQueryFactory);
     }
 
     @Bean
-    public OrderRepository orderRepository(OrderJpaRepository orderJpaRepository, OrderMapper orderMapper) {
-        return new OrderRepositoryImpl(orderJpaRepository, orderMapper);
+    public OrderRepository orderRepository(OrderJpaRepository orderJpaRepository, OrderMapper orderMapper,
+                                           JPAQueryFactory jpaQueryFactory) {
+        return new OrderRepositoryImpl(orderJpaRepository, orderMapper, jpaQueryFactory);
     }
 
     @Bean
     public InventoryRepository inventoryRepository(InventoryJpaRepository inventoryJpaRepository,
-                                                   InventoryMapper inventoryMapper) {
-        return new InventoryRepositoryImpl(inventoryJpaRepository, inventoryMapper);
+                                                   InventoryMapper inventoryMapper,
+                                                   JPAQueryFactory jpaQueryFactory) {
+        return new InventoryRepositoryImpl(inventoryJpaRepository, inventoryMapper, jpaQueryFactory);
     }
 
     @Bean
     public InventoryMovementRepository inventoryMovementRepository(InventoryMovementJpaRepository inventoryMovementJpaRepository,
-                                                                   InventoryMovementMapper inventoryMovementMapper) {
-        return new InventoryMovementRepositoryImpl(inventoryMovementJpaRepository, inventoryMovementMapper);
+                                                                   InventoryMovementMapper inventoryMovementMapper,
+                                                                   JPAQueryFactory jpaQueryFactory) {
+        return new InventoryMovementRepositoryImpl(inventoryMovementJpaRepository, inventoryMovementMapper, jpaQueryFactory);
     }
 
     @Bean
-    public ReportRepository reportRepository(EntityManager entityManager) {
-        return new ReportRepositoryImpl(entityManager);
+    public ReportRepository reportRepository(JPAQueryFactory jpaQueryFactory) {
+        return new ReportRepositoryImpl(jpaQueryFactory);
     }
 
     @Bean

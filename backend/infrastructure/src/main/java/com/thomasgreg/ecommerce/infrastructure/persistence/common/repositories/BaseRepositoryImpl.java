@@ -1,6 +1,8 @@
 package com.thomasgreg.ecommerce.infrastructure.persistence.common.repositories;
 
+import com.querydsl.jpa.impl.JPAQueryFactory;
 import com.thomasgreg.ecommerce.domain.common.entities.EntityBase;
+import com.thomasgreg.ecommerce.domain.common.models.PagedResult;
 import com.thomasgreg.ecommerce.domain.common.repositories.BaseRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.common.interfaces.mappers.EntityMapper;
 import jakarta.persistence.EntityNotFoundException;
@@ -15,10 +17,13 @@ public abstract class BaseRepositoryImpl<D extends EntityBase<ID>, E, ID> implem
 
     protected final JpaRepository<E, ID> jpaRepository;
     protected final EntityMapper<D, E> mapper;
+    protected final JPAQueryFactory queryFactory;
 
-    protected BaseRepositoryImpl(JpaRepository<E, ID> jpaRepository, EntityMapper<D, E> mapper) {
+    protected BaseRepositoryImpl(JpaRepository<E, ID> jpaRepository, EntityMapper<D, E> mapper,
+                                 JPAQueryFactory queryFactory) {
         this.jpaRepository = jpaRepository;
         this.mapper = mapper;
+        this.queryFactory = queryFactory;
     }
 
     @Override
@@ -69,5 +74,17 @@ public abstract class BaseRepositoryImpl<D extends EntityBase<ID>, E, ID> implem
 
     protected List<D> toDomainList(List<E> entities) {
         return entities.stream().map(mapper::toDomain).toList();
+    }
+
+    protected Optional<D> toDomainOptional(E entity) {
+        return Optional.ofNullable(entity).map(mapper::toDomain);
+    }
+
+    protected PagedResult<D> toPagedResult(List<E> rows, Long total, int page, int size) {
+        return new PagedResult<>(toDomainList(rows), page, size, total == null ? 0 : total);
+    }
+
+    protected static long offset(int page, int size) {
+        return (long) page * size;
     }
 }

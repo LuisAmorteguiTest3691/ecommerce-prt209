@@ -1,8 +1,10 @@
 package com.thomasgreg.ecommerce.infrastructure.persistence.catalog.repositories;
 
+import com.querydsl.jpa.impl.JPAQueryFactory;
 import com.thomasgreg.ecommerce.domain.catalog.entities.Category;
 import com.thomasgreg.ecommerce.domain.catalog.interfaces.repositories.CategoryRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.catalog.entities.CategoryJpaEntity;
+import com.thomasgreg.ecommerce.infrastructure.persistence.catalog.entities.QCategoryJpaEntity;
 import com.thomasgreg.ecommerce.infrastructure.persistence.catalog.interfaces.repositories.CategoryJpaRepository;
 import com.thomasgreg.ecommerce.infrastructure.persistence.catalog.mappers.CategoryMapper;
 import com.thomasgreg.ecommerce.infrastructure.persistence.common.repositories.BaseRepositoryImpl;
@@ -12,20 +14,27 @@ import java.util.Optional;
 public class CategoryRepositoryImpl extends BaseRepositoryImpl<Category, CategoryJpaEntity, Integer>
         implements CategoryRepository {
 
-    private final CategoryJpaRepository categoryJpaRepository;
+    private static final QCategoryJpaEntity category = QCategoryJpaEntity.categoryJpaEntity;
 
-    public CategoryRepositoryImpl(CategoryJpaRepository categoryJpaRepository, CategoryMapper mapper) {
-        super(categoryJpaRepository, mapper);
-        this.categoryJpaRepository = categoryJpaRepository;
+    public CategoryRepositoryImpl(CategoryJpaRepository categoryJpaRepository, CategoryMapper mapper,
+                                  JPAQueryFactory queryFactory) {
+        super(categoryJpaRepository, mapper, queryFactory);
     }
 
     @Override
     public Optional<Category> findByCode(String code) {
-        return categoryJpaRepository.findByCode(code).map(mapper::toDomain);
+        return toDomainOptional(queryFactory
+                .selectFrom(category)
+                .where(category.code.eq(code))
+                .fetchOne());
     }
 
     @Override
     public boolean existsByCode(String code) {
-        return categoryJpaRepository.existsByCode(code);
+        return queryFactory
+                .selectOne()
+                .from(category)
+                .where(category.code.eq(code))
+                .fetchFirst() != null;
     }
 }

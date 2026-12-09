@@ -34,7 +34,7 @@ Servicio de e-commerce para gestionar catálogo, inventario, clientes, pedidos y
 
 | Capa | Tecnología |
 |---|---|
-| Backend | Java 25, Spring Boot 4.2, Spring Security (JWT), Spring Data JPA, Hibernate 7, Flyway |
+| Backend | Java 25, Spring Boot 4.2, Spring Security (JWT), Spring Data JPA, Hibernate 7, Querydsl, Flyway |
 | Documentación de la API | springdoc-openapi con Scalar |
 | Base de datos | SQL Server |
 | Frontend | Vue 3.5, TypeScript, Vite, Pinia, Vue Router, PrimeVue 4, Tailwind CSS 4, Axios |
@@ -67,7 +67,7 @@ flowchart LR
 |---|---|
 | `domain` | Entidades, objetos de valor, reglas de negocio y excepciones de dominio |
 | `application` | Servicios de casos de uso, DTO, mapeos e interfaces de repositorio |
-| `infrastructure` | Implementación de repositorios con JPA, especificaciones de búsqueda y migraciones Flyway |
+| `infrastructure` | Implementación de repositorios: escritura con Spring Data JPA y consultas con Querydsl; migraciones Flyway |
 | `api` | Controladores REST, seguridad JWT, manejo global de errores y arranque de la aplicación |
 
 El frontend se organiza por módulos funcionales en `frontend/src/modules` (`auth`, `catalog`, `inventory`, `shop`, `orders`, `customers`, `promotions`, `users`, `reports`, `audit`, `master`, `home`, `common`). Cada módulo agrupa sus vistas, componentes, servicios de API, tipos y stores de Pinia.

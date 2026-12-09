@@ -44,16 +44,15 @@ public class DiscountCalculatorServiceImpl implements DiscountCalculatorService 
                 orderRepository.countPaidOrdersByCustomerId(order.getCustomerId()),
                 frequentCustomerMinOrders());
 
-        for (DiscountType discountType : discountTypeRepository.findAllActive()) {
-            if (discountType.isRequiresActivePeriod() && !context.hasActivePeriod()) {
-                continue;
-            }
+        discountTypeRepository.findAllActive().stream()
+                .filter(discountType -> !discountType.isRequiresActivePeriod() || context.hasActivePeriod())
+                .filter(discountType -> isApplicable(discountType, context))
+                .forEach(discountType -> order.applyDiscount(discountType.getId(), discountType.getPercentage()));
+    }
 
-            DiscountStrategy strategy = strategies.get(discountType.getCode());
-            if (strategy != null && strategy.isApplicable(context)) {
-                order.applyDiscount(discountType.getId(), discountType.getPercentage());
-            }
-        }
+    private boolean isApplicable(DiscountType discountType, DiscountContext context) {
+        DiscountStrategy strategy = strategies.get(discountType.getCode());
+        return strategy != null && strategy.isApplicable(context);
     }
 
     private int frequentCustomerMinOrders() {
